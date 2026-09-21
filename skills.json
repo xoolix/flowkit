@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "flow",
+      "role": "entry",
+      "origin": "flowkit",
+      "when": "Every build, fix or refactor request: sizes the work, starts the run, points at the other skills, ends at flowkit verify."
+    },
+    {
+      "name": "tdd",
+      "role": "core",
+      "origin": "mattpocock/skills",
+      "version": "1.2.3",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "While implementing: one behaviour, one failing test, minimal code, at a public seam."
+    },
+    {
+      "name": "lean-code",
+      "role": "core",
+      "origin": "flowkit",
+      "when": "Before adding a file, dependency, abstraction or option; when reviewing a diff for over-engineering.",
+      "covers": [
+        "simplify-code"
+      ]
+    },
+    {
+      "name": "diagnosing-bugs",
+      "role": "core",
+      "origin": "mattpocock/skills",
+      "version": "1.2.3",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "The moment a fix does not work first time, or the cause of a bug or slowdown is unclear.",
+      "covers": [
+        "diagnose",
+        "diagnose-bug",
+        "debug"
+      ]
+    },
+    {
+      "name": "slicing",
+      "role": "on-demand",
+      "origin": "flowkit",
+      "when": "Work sized L: break the spec into vertical slices that each ship as one PR.",
+      "covers": [
+        "to-issues",
+        "to-tickets"
+      ]
+    },
+    {
+      "name": "codebase-design",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.2.3",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "The shape of an interface or the place of a test seam is itself in question.",
+      "covers": [
+        "improve-codebase-architecture"
+      ]
+    },
+    {
+      "name": "code-review",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.2.3",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "A standards-and-spec review of a branch or PR, beyond the cross-review of one verified diff.",
+      "covers": [
+        "review-code"
+      ]
+    },
+    {
+      "name": "grilling",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.2.3",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "The user wants an L spec or a design stress-tested before it is sliced.",
+      "covers": [
+        "grill-me",
+        "grill-with-docs"
+      ]
+    },
+    {
+      "name": "comment-writer",
+      "role": "on-demand",
+      "origin": "Gentleman-Programming/gentle-ai",
+      "version": "adapted",
+      "license": "third-party/gentle-ai.LICENSE",
+      "when": "Writing a review comment, replying to feedback, or commenting on a PR or issue — including replies to cross-review findings."
+    }
+  ]
+}

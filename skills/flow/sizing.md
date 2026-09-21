@@ -8,6 +8,7 @@ too much and nobody reads it. Pick the smallest size whose conditions all hold.
 | Diff | one sentence describes it | several files or behaviours | more than ~400 changed lines, or several PRs |
 | Domains | one | one or two | several, or a cross-cutting change |
 | Unknowns | none | none that block starting | decisions or research still open |
+| Steps | one | two or more meaningful steps, or progress worth recovering if the session ended now | many, across PRs |
 | Contract | 2–5 lines in chat | `work/<id>/feature.md` | spec + slices |
 | User gate | none — proceed | confirms the contract | confirms the spec, then the slicing |
 
@@ -15,7 +16,10 @@ Move **up** one size when the change touches auth/permissions, payments, data mi
 a public API or integration contract, concurrency, or anything hard to roll back.
 Move up when you are unsure. Never move down to save time.
 
-## S — contract in chat
+## S — contract in chat, recorded in the run
+
+Show it in chat and put the same text in the run config as `contractText`, so it reaches
+the commit instead of dying with the session. No file in the repository.
 
 ```
 Change: <one sentence>
@@ -25,14 +29,22 @@ Unchanged: <what must keep working>
 
 ## M — `work/<id>/feature.md`
 
-Target one screen. If it needs more, it is probably L.
+One document: the contract, the tasks and their evidence, the decisions. No separate plan,
+task list or decision log. Target one screen; if it needs more, it is probably L.
+
+The shape follows Matt Pocock's agent brief (`triage/AGENT-BRIEF.md`, MIT); keeping tasks,
+evidence and the next step in the same document follows gentle-ai's ODD.
 
 ```markdown
 # <Title>
 
-**Why**: one or two sentences — the problem, not the solution.
+**Category:** bug | enhancement | refactor
+**Why:** one or two sentences — the problem, not the solution.
 
-## Behaviour
+## Current
+<what happens now: the broken behaviour for a bug, the status quo for an enhancement>
+
+## Desired
 - B1: <observable behaviour at a named public interface, with a concrete example value>
 - B2: ...
 
@@ -43,13 +55,32 @@ Target one screen. If it needs more, it is probably L.
 - <what a reader might assume is included and is not>
 
 ## Seams under test
-- <public interface(s) the tests will exercise>
+- <public interface(s) the tests will exercise — types, signatures, config shapes>
+
+## Tasks
+- [ ] T1 — <one meaningful step> · proves: B1 · evidence: —
+- [ ] T2 — <next step> · proves: B2 · evidence: —
+
+**Next:** <what to do first if this session ended right now>
+
+## Decisions
+- <decision> — <reason>
 ```
 
-For a bug, replace Behaviour with **Current** / **Expected** and keep **Unchanged**.
-Number behaviours (B1, B2…) so tests, review findings and the delivery report can point
-at them. Decisions made along the way go in a `## Decisions` list at the bottom — one
-line each, with the reason. There is no separate plan, tasks or decisions file.
+Rules that keep it worth reading:
+
+- **Durable, not precise.** In Current, Desired and Seams name behaviours, types and
+  signatures — never file paths or line numbers; they go stale before the work ends.
+- **Behavioural, not procedural.** Say what the system should do, not which edits to make.
+- **Every behaviour is independently checkable** and has a number (B1, B2…) so tests,
+  tasks, review findings and the delivery report can point at it.
+- **A task is checked only after you observed its proof**, and the proof is written beside
+  it: the test name, or the `flowkit verify` line and time. "Done" without evidence stays
+  unchecked. Update **Next** whenever you stop — it is what makes the work resumable.
+- **Decisions** is for choices a future reader would question. Promote one to `docs/adr/`
+  (a single paragraph is enough) only when it is hard to reverse, surprising without
+  context, *and* the result of a real trade-off. Most work has none.
+- For a bug, Current is the broken behaviour and Desired the fixed one; keep Unchanged.
 
 ## L — spec, then slices
 

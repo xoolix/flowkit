@@ -84,18 +84,46 @@ flowkit verify add-rate-limit: VERIFIED
   ✓ regress-1 41.2s
 ```
 
+**What stays after the work.** For small changes nothing is written to the repository: the
+record is the commit. `flowkit commit-message` generates the part that should not depend on
+memory — the contract as it was recorded *before* the change, what was executed, the
+review, and checkable trailers — and the agent writes the subject and the why in the
+repository's own style. Medium work keeps one document, `work/<id>/feature.md`: contract,
+tasks with their observed evidence, the next step, and decisions. There is no separate
+plan, task list or decision log; a decision earns an ADR only when it is hard to reverse,
+surprising, and a real trade-off.
+
 `flowkit status` shows attempts and time spent per run; every attempt is appended to
 `history.jsonl` under `git rev-parse --git-path flowkit`, which is where all evidence
 lives — written by the tool, never by the model.
 
 ## Skills in the kit
 
-| Skill | Source |
+`skills.json` is the list of what ships, with each skill's role, origin and when it is
+used; the installer installs exactly what it declares. In a project, `flowkit skills` shows
+the state of each one per runtime: `installed`, `edited` (you changed it; upgrades leave it
+alone), `project` (the project already had a skill of that name; never touched) or `missing`.
+
+| Role | Skills |
 |---|---|
-| `flow` (+ `sizing`, `briefs`, `verify` references) | this kit |
-| `slicing` | this kit, adapted from Matt Pocock's `to-tickets` |
-| `lean-code` | this kit; ladder inspired by [Ponytail](https://ponytail.dev) |
-| `tdd`, `diagnosing-bugs`, `codebase-design`, `code-review`, `grilling` | vendored verbatim from [mattpocock/skills](https://github.com/mattpocock/skills) 1.2.3, MIT — see `third-party/` |
+| entry | `flow` (+ `sizing`, `briefs`, `verify` references) — this kit |
+| core | `tdd`, `diagnosing-bugs` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
+| on demand | `slicing` — this kit, adapted from `to-tickets` · `comment-writer` — adapted from gentle-ai · `codebase-design`, `code-review`, `grilling` — vendored |
+
+`flowkit skills` also audits **the project's own skills** — everything under `.claude/skills`
+and `.agents/skills` that the kit did not install: which runtime can see each one (Claude
+Code does not read `.agents/`), whether it has a description to trigger on, and whether it
+does the same job as a kit skill. The project's version always wins: a same-name skill is
+never overwritten, and the `flow` skill tells the agent to prefer the project's. Route the
+ones that must be used to paths in `flowkit.json`:
+
+```json
+{ "projectSkills": [{ "use": "react-rules", "when": ["apps/web/", "*.tsx"] }] }
+```
+
+`comment-writer` is adapted from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai) (MIT).
+Vendored skills are verbatim from [mattpocock/skills](https://github.com/mattpocock/skills)
+1.2.3 (MIT, see `third-party/`). The M contract template follows his agent brief.
 
 Memory (Engram or any other tool) is optional: the `flow` skill uses it when present,
 for decisions and gotchas only.

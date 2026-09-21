@@ -23,11 +23,13 @@ piece of work and overrides defaults key by key.
 | `regress` | Commands that must pass on the candidate — the full suite, typecheck, lint in check mode. They run only after the change's own tests pass. Usually a project default. |
 | `deps` | Ignored dependency directories to link into the replay. A bare name matches at any depth, so a workspace's per-package `node_modules` are all linked; a path with `/` matches exactly. Default: `node_modules`, `.venv`, `venv`, `vendor`. Add any other ignored file or directory the tests need to run. Never list build output (`target/`, `dist/`, `build/`): it contains the candidate's code and would fake a pass on the baseline. |
 | `timeoutMs` | Per command. Default 10 minutes. |
+| `contractText` | The S contract, verbatim (Change / Proves it / Unchanged). Recorded at `start`, before the code exists, and carried into the commit by `flowkit commit-message`. |
 | `contract` | Path to the contract (`work/<id>/feature.md`). Handed to the cross-reviewer; for S work, write the 3-line contract to a file if the change is risky enough to review. |
 | `reviewer` | Default for `flowkit review` when `--by` is omitted: `codex` or `claude`. |
 | `reviewerFallback` | Default for `--fallback`: who reviews, adversarially, when the reviewer is unavailable. Ignored when it equals the chosen reviewer, so one project config serves both runtimes. |
 | `review` | `"required"` makes the commit gate wait for a cross-review of the exact candidate being shipped. Project policy: a run can add it, never remove it. |
 | `criticalPaths` | Paths, `dir/` prefixes or globs. A change touching one requires a cross-review, same as above. Project and run lists are merged. |
+| `projectSkills` | The project's own skills routed to paths: `[{"use": "react-rules", "when": ["ui/", "*.tsx"]}]`. Printed when a run starts; `verify` names the ones that cover the changed files. Informational — it cannot know whether a skill was read — but it puts the right name in front of the agent at the right moment. Usually a project default. |
 | `reviewTimeoutMs` | Default 15 minutes. The transcript is kept even when the reviewer is killed. |
 
 RED is established causally: the tests must fail on the baseline **and** pass on the
@@ -49,6 +51,10 @@ generated output in ignored directories.
   adversarially, and the record says so. Exit 0 with findings on stdout; non-zero when the reviewer is unavailable or
   its answer is malformed — never an empty pass. Findings are stored against the candidate
   they were made about.
+- `flowkit commit-message` — the block to append to a commit message: the contract as
+  recorded, what was executed, the review, and the trailers `Flowkit-Run`, `Verified-Tree`
+  and `Reviewed-by-Model`. Only for a candidate that is verified as it stands.
+- `flowkit skills` — what the kit ships and the state of each skill in this project.
 - `flowkit status` — attempts so far, time spent verifying, whether the last verdict still
   matches the working tree.
 - `flowkit gate` — exit 2 when the active run is unverified or stale. The commit hook calls it.

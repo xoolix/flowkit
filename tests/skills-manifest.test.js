@@ -1,0 +1,91 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const {spawnSync} = require('child_process');
+
+const kit = path.resolve(__dirname, '..');
+const cli = path.join(kit, 'bin/flowkit');
+const {NODE_TEST_CONTEXT, ...env} = process.env;
+const manifest = () => JSON.parse(fs.readFileSync(path.join(kit, 'skills.json'), 'utf8'));
+
+test('the manifest is the list of what the kit ships: every skill directory is declared, and nothing else', () => {
+  const declared = manifest()
+    .skills.map(skill => skill.name)
+    .sort();
+  const shipped = fs
+    .readdirSync(path.join(kit, 'skills'), {withFileTypes: true})
+    .filter(item => item.isDirectory())
+    .map(item => item.name)
+    .sort();
+  assert.deepEqual(declared, shipped);
+  for (const skill of manifest().skills) {
+    assert.ok(fs.existsSync(path.join(kit, 'skills', skill.name, 'SKILL.md')), skill.name);
+    assert.ok(['entry', 'core', 'on-demand'].includes(skill.role), `${skill.name}: role`);
+    assert.ok(typeof skill.when === 'string' && skill.when.trim(), `${skill.name}: when it is used`);
+  }
+  assert.equal(manifest().skills.filter(skill => skill.role === 'entry').length, 1);
+});
+
+test('a vendored skill names its upstream, version and a license file that ships with the kit', () => {
+  const vendored = manifest().skills.filter(skill => skill.origin !== 'flowkit');
+  assert.ok(vendored.length > 0);
+  for (const skill of vendored) {
+    assert.match(skill.origin, /^[\w.-]+\/[\w.-]+$/, `${skill.name}: origin is owner/repo`);
+    assert.ok(skill.version, `${skill.name}: version`);
+    assert.ok(fs.existsSync(path.join(kit, skill.license)), `${skill.name}: ${skill.license}`);
+  }
+});
+
+test('flowkit skills reports, per runtime, what is installed, what the project kept as its own, and what is missing', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-skills-')));
+  process.on('exit', () => fs.rmSync(root, {recursive: true, force: true}));
+  spawnSync('git', ['init', '-q'], {cwd: root});
+  const run = (script, ...args) =>
+    spawnSync(process.execPath, [script, ...args], {cwd: root, encoding: 'utf8', env});
+  // The team already has its own tdd skill for Codex.
+  fs.mkdirSync(path.join(root, '.agents/skills/tdd'), {recursive: true});
+  fs.writeFileSync(path.join(root, '.agents/skills/tdd/SKILL.md'), '---\nname: tdd\n---\nTeam version.\n');
+  assert.equal(run(cli, 'init').status, 0);
+  fs.appendFileSync(path.join(root, '.claude/skills/lean-code/SKILL.md'), '\nHouse rule.\n');
+  fs.rmSync(path.join(root, '.claude/skills/grilling'), {recursive: true});
+
+  const result = run(path.join(root, '.flowkit/bin/flowkit'), 'skills');
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout.trim().split('\n').at(-1));
+  const status = Object.fromEntries(report.skills.map(skill => [skill.name, skill]));
+  assert.deepEqual(
+    Object.keys(status).sort(),
+    manifest()
+      .skills.map(skill => skill.name)
+      .sort(),
+  );
+  assert.equal(status.flow.claude, 'installed');
+  assert.equal(status.flow.codex, 'installed');
+  assert.equal(status.tdd.claude, 'installed');
+  assert.equal(status.tdd.codex, 'project');
+  assert.equal(status['lean-code'].claude, 'edited');
+  assert.equal(status.grilling.claude, 'missing');
+  assert.equal(status.flow.role, 'entry');
+  // A human can read it too.
+  assert.match(result.stderr, /lean-code.*edited/);
+  assert.match(result.stderr, /tdd.*project/);
+});
+
+test('only declared skills are installed', () => {
+  const stray = path.join(kit, 'skills', 'zz-undeclared');
+  fs.mkdirSync(stray);
+  fs.writeFileSync(path.join(stray, 'SKILL.md'), '---\nname: zz-undeclared\n---\n');
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-skills-')));
+  try {
+    spawnSync('git', ['init', '-q'], {cwd: root});
+    const result = spawnSync(process.execPath, [cli, 'init'], {cwd: root, encoding: 'utf8', env});
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.existsSync(path.join(root, '.claude/skills/zz-undeclared')), false);
+    assert.ok(fs.existsSync(path.join(root, '.claude/skills/flow/SKILL.md')));
+  } finally {
+    fs.rmSync(stray, {recursive: true, force: true});
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});

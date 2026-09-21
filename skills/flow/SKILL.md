@@ -18,14 +18,32 @@ decisions you cannot settle from the code; look facts up yourself.
 Pick the size from [sizing.md](sizing.md) and say which one you picked and why, in one line:
 
 - **S** — you could describe the diff in one sentence. Contract: 2–5 lines in chat. No file.
-- **M** — several files or behaviours, one reviewable PR. Contract: `work/<id>/feature.md`,
-  short enough that the user actually reads it. Get a yes before implementing.
+- **M** — two or more meaningful steps, or progress worth recovering if this session
+  ended now; still one reviewable PR. Contract, tasks and evidence in one document,
+  `work/<id>/feature.md`, short enough that the user actually reads it. Say in one line
+  that you created it and how many tasks it has. Get a yes before implementing.
 - **L** — more than one PR's worth, or unknowns that need deciding. Write the spec, then
   slice it with the `slicing` skill. Each slice then runs through this flow as S or M.
 
 A contract states observable behaviour at a public interface, what must stay unchanged,
 and what is out of scope. For a bug use Current / Expected / Unchanged. No Given/When/Then
 ceremony, no restating the request, nothing a reader would skip.
+
+### The project's own skills come first
+
+This kit's skills are generic. A repository's own skills carry what is specific to it —
+its stack's conventions, its domain traps, how its team writes — and they win:
+
+- Before implementing, look at the skills available to you and load every one whose
+  description matches the code or domain you are about to touch. `flowkit start` prints
+  the ones the project has routed to paths (`projectSkills` in `flowkit.json`), and
+  `flowkit verify` names those that cover the files you actually changed — if one appears
+  there that you did not use, read it now and re-check your change against it.
+- When a project skill does the same job as one of this kit's (its own `tdd`, a `diagnose`
+  next to `diagnosing-bugs`, a `grill-me` next to `grilling`), use the project's.
+- `node .flowkit/bin/flowkit skills` audits them: which runtime can see each one, whether
+  its description lets it trigger, and which duplicate a kit skill. Tell the user about a
+  skill that matters and that you cannot see — do not work around it silently.
 
 ## 2. Start the run — before touching code
 
@@ -35,6 +53,10 @@ baseline every later claim is checked against. See [verify.md](verify.md) for th
 ```sh
 node .flowkit/bin/flowkit start <id> --config <file.json>
 ```
+
+Put the contract in the config so it is recorded *before* the code exists: `contractText`
+(the S lines, verbatim) or `contract` (the path of the M document). That is what later
+reaches the commit; a contract that only lived in the chat is gone when the session ends.
 
 `tests` lists the test files you will add or change; `testCmd` is the project's real
 command that runs them; `scope` is where you expect to make changes. If the work grows,
@@ -47,6 +69,8 @@ quietly widen it.
   Expected values come from the contract, never from the code under test.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
 - Use `diagnosing-bugs` the moment a fix does not work first time; do not guess twice.
+- For M work, keep `feature.md` current as you go: check a task only after you observed its
+  proof, write the proof beside it, and update **Next** before you stop for any reason.
 - Stay in this session. Delegate only per [briefs.md](briefs.md): a wide search whose
   output would flood your context, a fresh-eyes review of the diff, or a slice that is
   truly independent. Always send the brief format from that file — a subagent starts
@@ -106,8 +130,20 @@ review was not recorded.
 
 Report in this order: what changed, the `flowkit verify` summary as printed, what is
 not covered, and any decision the user still owes. Commit only when the user asks; a
-hook blocks `git commit` while the active run is unverified or stale. After delivery:
-`node .flowkit/bin/flowkit close`.
+hook blocks `git commit` while the active run is unverified or stale.
+
+The commit is the durable record of the work — history is where people and agents look
+for *why*. Write the subject and the why yourself, in the repository's language and
+style: the problem, why this fix, what you ruled out. Then append, unedited, the output of
+
+```sh
+node .flowkit/bin/flowkit commit-message
+```
+
+It adds the contract as recorded before the change, what was executed to verify it, the
+review, and trailers a reader can check (`Verified-Tree` equals the commit's tree when you
+commit the whole verified work). Follow the repository's rules on attribution; add none
+of your own. After delivery: `node .flowkit/bin/flowkit close`.
 
 If a memory tool (such as Engram) is available: search it during intake for prior
 decisions on this area, and at delivery save only durable decisions and gotchas — not
