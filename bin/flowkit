@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+const fs = require('fs');
+const path = require('path');
+
+const USAGE = `flowkit — deterministic checks for agent-driven work
+
+  flowkit init [dir]                  install skills, agents and hooks into a project
+                                      --local: for a shared repo — hidden from Git, team files untouched
+  flowkit start <id> --config <file>  record the working tree as the baseline of a run
+  flowkit verify [id]                 replay tests on the baseline, run them on the candidate,
+                                      check scope and regressions; exit 0 only if all hold
+  flowkit review --by codex|claude    cross-review of the verified diff by the other runtime, read-only;
+                                      findings are recorded against the candidate they were made about
+                                      --fallback <runtime>: used, adversarially, when --by is unavailable
+                                      --adversarial: attack every claim instead of reading for conformance
+  flowkit status [id]                 attempts, time spent and whether the verdict is still fresh
+  flowkit gate                        exit 2 when an active run is unverified or stale (for hooks)
+  flowkit hook <claude-pre-bash>      hook adapter: gates \`git commit\` inside agent sessions
+  flowkit close [id]                  end a run, keeping its evidence
+
+Run config (JSON): {"tests": ["path/to/new.test"], "testCmd": ["npm","test","--","path"],
+                    "scope": ["src/", "*.md"], "regress": [["npm","test"]], "deps": ["node_modules"],
+                    "timeoutMs": 600000}
+Project defaults for any of these keys go in flowkit.json at the repository root.`;
+
+function summary(verdict) {
+  const lines = verdict.steps.map(step => {
+    const mark = step.ok ? (step.suspect ? '?' : '✓') : '✗';
+    const time = step.durationMs === undefined ? '' : ` ${(step.durationMs / 1000).toFixed(1)}s`;
+    const note =
+      step.reason || (step.suspect ? 'fails on the baseline with a load error: ' + step.suspect : '');
+    return `  ${mark} ${step.name}${time}${note ? ' — ' + note : ''}`;
+  });
+  // Only the first failure's output: it is what has to be fixed next, and later steps
+  // usually fail because of it.
+  const failed = verdict.steps.find(step => !step.ok && step.tail);
+  if (failed)
+    lines.push(
+      '',
+      `--- ${failed.name} output (last lines; full log beside ${verdict.verdictFile}) ---`,
+      failed.tail.split('\n').slice(-40).join('\n'),
+    );
+  if (!verdict.tdd)
+    lines.push('  · no new tests declared: nothing proves the change was red before it was green');
+  return [`flowkit verify ${verdict.id}: ${verdict.ok ? 'VERIFIED' : 'NOT VERIFIED'}`, ...lines].join('\n');
+}
+
+function main(argv) {
+  const [action, ...rest] = argv;
+  const core = require('../lib/verify');
+  const out = value => console.log(JSON.stringify(value));
+  if (!action || ['help', '--help', '-h'].includes(action)) return console.log(USAGE);
+  if (action === 'init')
+    return out(
+      require('../lib/install').install(rest.find(arg => !arg.startsWith('--')) || process.cwd(), {
+        local: rest.includes('--local'),
+      }),
+    );
+  if (action === 'start') {
+    const flag = rest.indexOf('--config');
+    if (flag < 0 || !rest[flag + 1]) throw Error('Usage: flowkit start <id> --config <file>');
+    const config = JSON.parse(fs.readFileSync(path.resolve(rest[flag + 1]), 'utf8'));
+    return out(
+      core.start(
+        process.cwd(),
+        rest.find((arg, i) => i !== flag && i !== flag + 1),
+        config,
+      ),
+    );
+  }
+  if (action === 'verify') {
+    const verdict = core.verify(process.cwd(), rest[0]);
+    console.error(summary(verdict));
+    // stdout is what an agent keeps in context: the verdict without command output.
+    out({...verdict, steps: verdict.steps.map(({tail, argv, ...step}) => step)});
+    if (!verdict.ok) process.exitCode = 1;
+    return;
+  }
+  if (action === 'review') {
+    const {review, summary: reviewSummary} = require('../lib/review');
+    const value = flag => (rest.includes(flag) ? rest[rest.indexOf(flag) + 1] : undefined);
+    const valued = ['--by', '--fallback'].map(flag => rest.indexOf(flag) + 1).filter(Boolean);
+    const record = review(process.cwd(), {
+      by: value('--by'),
+      fallback: value('--fallback'),
+      adversarial: rest.includes('--adversarial'),
+      id: rest.find((arg, i) => !arg.startsWith('--') && !valued.includes(i)),
+    });
+    console.error(reviewSummary(record));
+    return out(record);
+  }
+  if (action === 'status') return out(core.status(process.cwd(), rest[0]));
+  if (action === 'close') return out(core.close(process.cwd(), rest[0]));
+  if (action === 'gate') {
+    const result = core.gate(process.cwd());
+    if (result.ok) return out(result);
+    console.error(result.reason);
+    process.exitCode = 2;
+    return;
+  }
+  if (action === 'hook') return require('../lib/hook').run(rest[0]);
+  throw Error('Unknown command: ' + action + '\n\n' + USAGE);
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}

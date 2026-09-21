@@ -1,0 +1,126 @@
+# flowkit
+
+Skills plus one deterministic gate for building software with coding agents
+(Claude Code, Codex). No dependencies beyond Node ≥ 18 and Git.
+
+The idea: **the session that has the context does the work; a small tool decides whether
+the work is verified.** There is no orchestrator, no phase pipeline and no worker
+processes. The agent sizes the request, writes only the contract that size needs,
+implements test-first, and then `flowkit verify` checks — by executing things, not by
+asking a model — that:
+
+1. the new tests **fail on the baseline** (the working tree as it was when the run started),
+2. the same tests **pass on the candidate** — in the workspace, and in a control replay built
+   exactly like the baseline one, so a broken replay environment can never pass for RED,
+3. every changed file is **inside the declared scope**,
+4. the project's **regression commands** pass,
+5. no verification command **rewrote the project**,
+
+Then `flowkit review --by codex|claude` has **the other model** review the verified diff
+against the contract, read-only; findings are recorded against that exact candidate and
+treated as claims to reproduce with a failing test. When the other model is unavailable,
+`--fallback` runs a fresh instance of the same model in adversarial stance — it must list
+and attack every claim — and the record says it is a fallback, not a cross-model review.
+A reviewer that *answered* is never replaced: a malformed answer fails. Project policy (`review: "required"`,
+`criticalPaths`) can make that review mandatory.
+
+A hook blocks `git commit` inside agent sessions while the active run is unverified or
+has changed since it was verified.
+
+## Install into a project
+
+```sh
+node /path/to/flow-kit/bin/flowkit init        # from the project root
+```
+
+| Installed | Purpose |
+|---|---|
+| `.flowkit/` | the runtime (`bin/`, `lib/`), third-party licenses, install manifest |
+| `.claude/skills/*`, `.agents/skills/*` | the skills, for Claude Code and Codex |
+| `.claude/agents/flow-reviewer.md` | fresh-eyes reviewer used by the review brief |
+| `.claude/settings.json` | one `PreToolUse` hook on `Bash`, merged into existing settings |
+| `AGENTS.md` | a six-line managed pointer between `flowkit:start/end` markers (an existing `CLAUDE.md` gets only `@AGENTS.md`) |
+| `flowkit.json` | project defaults — put your regression commands here |
+
+`AGENTS.md` is the single source of instructions: Codex reads it, and so does Claude Code
+(v2.1.277+) when the project has no `CLAUDE.md`. If a `CLAUDE.md` already exists, Claude
+Code ignores `AGENTS.md`, so `init` adds a three-line managed block importing it
+(`@AGENTS.md`) instead of copying text or creating files. On Bedrock, or with telemetry
+disabled, Claude Code cannot read `AGENTS.md` directly — create a `CLAUDE.md` containing
+`@AGENTS.md`.
+
+**Shared repository you do not own?** `flowkit init --local` installs the same kit but
+hides it through `.git/info/exclude`, puts the hook in `.claude/settings.local.json`, and
+leaves `CLAUDE.md`, `AGENTS.md` and `.claude/settings.json` untouched — `git status` stays
+clean. The skills still trigger from their descriptions.
+
+Re-running `init` upgrades files it installed and never overwrites a file you edited
+(it lists them under `kept`). Commit what it installs so the team and CI share it.
+
+Then set the project defaults once:
+
+```json
+{ "regress": [["npm", "test"], ["npm", "run", "typecheck"]] }
+```
+
+## Use
+
+Ask for work as usual (`/flow add rate limiting to the login endpoint`, or just describe
+it — the `flow` skill triggers on build/fix requests). The agent will:
+
+1. **Size** it — S: contract in chat · M: `work/<id>/feature.md`, one screen ·
+   L: spec, then vertical slices that each run as S or M.
+2. **Start** a run: `flowkit start <id> --config run.json` (tests, test command, scope).
+3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session.
+4. **Verify**: `flowkit verify` — exit 0 or it is not done.
+5. **Cross-review** (M/L or risky work): `flowkit review --by <the other runtime>`; reproduce
+   each finding with a failing test, fix, verify, review again. Then deliver.
+
+```text
+flowkit verify add-rate-limit: VERIFIED
+  ✓ scope
+  ✓ red 0.5s
+  ✓ green 0.4s
+  ✓ regress-1 41.2s
+```
+
+`flowkit status` shows attempts and time spent per run; every attempt is appended to
+`history.jsonl` under `git rev-parse --git-path flowkit`, which is where all evidence
+lives — written by the tool, never by the model.
+
+## Skills in the kit
+
+| Skill | Source |
+|---|---|
+| `flow` (+ `sizing`, `briefs`, `verify` references) | this kit |
+| `slicing` | this kit, adapted from Matt Pocock's `to-tickets` |
+| `lean-code` | this kit; ladder inspired by [Ponytail](https://ponytail.dev) |
+| `tdd`, `diagnosing-bugs`, `codebase-design`, `code-review`, `grilling` | vendored verbatim from [mattpocock/skills](https://github.com/mattpocock/skills) 1.2.3, MIT — see `third-party/` |
+
+Memory (Engram or any other tool) is optional: the `flow` skill uses it when present,
+for decisions and gotchas only.
+
+## What it deliberately does not do
+
+- **No agent orchestration.** Subagents are for wide searches, fresh-eyes review and
+  truly independent slices, always with the five-part brief in `skills/flow/briefs.md`.
+- **No judgement of test quality.** It proves red-before-green by execution. Whether a
+  test is *meaningful* is for the `tdd` skill and the reviewer. A baseline failure that
+  looks like a load error is flagged `?`, not rejected, because a change that introduces
+  a module legitimately fails that way.
+- **The commit gate is a check before the command, not a seal on the commit.** It requires
+  the working tree to be the verified candidate, every staged path to be byte-identical to
+  that candidate (so a stale `git add` cannot ship), and refuses hunk-picking modes
+  (`--patch`, `--interactive`) during a run. It does not see commits made outside the
+  agent's Bash tool, and an agent determined to bypass it can. Re-running
+  `flowkit verify` in CI is the backstop for that.
+- **No sandbox.** Scope is checked after the fact. It catches a careless agent, not a
+  hostile one; use your runtime's sandbox for that.
+- **No code index.** Agentic search plus an explore brief first; add an index only if
+  your own `history.jsonl` and session costs show exploration is the bottleneck.
+
+## Develop
+
+```sh
+cd flow-kit && npm test
+```
