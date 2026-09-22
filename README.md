@@ -21,7 +21,10 @@ against the contract, read-only; findings are recorded against that exact candid
 treated as claims to reproduce with a failing test. When the other model is unavailable,
 `--fallback` runs a fresh instance of the same model in adversarial stance — it must list
 and attack every claim — and the record says it is a fallback, not a cross-model review.
-A reviewer that *answered* is never replaced: a malformed answer fails. Project policy (`review: "required"`,
+A reviewer that *answered* is never replaced: a malformed answer fails. The loop
+converges by rule, not by taste: another round is warranted only while high or medium
+findings remain, a finding that comes back unchanged is flagged as not fixed, and
+`reviewRounds` caps the rounds. Project policy (`review: "required"`,
 `criticalPaths`) can make that review mandatory.
 
 A hook blocks `git commit` inside agent sessions while the active run is unverified or
@@ -142,6 +145,9 @@ for decisions and gotchas only.
   (`--patch`, `--interactive`) during a run. It does not see commits made outside the
   agent's Bash tool, and an agent determined to bypass it can. Re-running
   `flowkit verify` in CI is the backstop for that.
+- **The snapshot is what Git would commit.** Tracked files count even when `.gitignore`
+  covers them (Git commits those too), and untracked ignored files never do, so
+  `Verified-Tree` equals the commit's tree when the whole verified work is committed.
 - **No sandbox.** Scope is checked after the fact. It catches a careless agent, not a
   hostile one; use your runtime's sandbox for that.
 - **No code index.** Agentic search plus an explore brief first; add an index only if

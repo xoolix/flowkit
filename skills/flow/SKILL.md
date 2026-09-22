@@ -121,6 +121,17 @@ write the failing test its scenario describes. Red → it is real: fix it, `veri
 `review` again (a fix is new code nobody else has read). Cannot make it fail → tell the
 user what you tried and why you are dismissing it. Never argue a finding away in prose.
 
+The record says when to stop, and you follow it, not your own reading of the findings:
+
+- `converged` (only low findings, or none): **no further round.** Low findings are for your
+  judgement — fix the ones worth fixing, mention the rest in the delivery — and a fix to a
+  low finding does not by itself call for another review.
+- `repeated`: a finding came back unchanged after your fix. Do not loop on it: reproduce
+  it with a failing test, or take the disagreement to the user.
+- past the project's `reviewRounds` cap: stop and escalate to the user with what remains.
+
+Rounds cost minutes each; the loop exists to catch defects, not to reach an empty list.
+
 A reviewer that answers badly (malformed findings, no claims examined) is an error to
 show the user, not a reason to switch reviewer. Only when no headless reviewer can run at
 all, use the `flow-reviewer` agent with the brief in [briefs.md](briefs.md) and say the
@@ -145,6 +156,21 @@ review, and trailers a reader can check (`Verified-Tree` equals the commit's tre
 commit the whole verified work). Follow the repository's rules on attribution; add none
 of your own. After delivery: `node .flowkit/bin/flowkit close`.
 
-If a memory tool (such as Engram) is available: search it during intake for prior
-decisions on this area, and at delivery save only durable decisions and gotchas — not
-summaries, file lists or logs. The current request and current code always win over memory.
+## Memory — save as you go, not at the end
+
+If a memory tool (such as Engram) is available, it is part of the steps above, not a
+closing ritual. A session can end at any moment; what was not saved by then is lost.
+
+- **Intake:** search it for prior decisions on this area before asking the user anything.
+  Then save the product decisions the user just made and the size you chose, with the reason.
+- **Each verified task (M) or each `verify` that closes a change (S):** save the gotcha or
+  decision it produced, if any — the surprising cause, the trade-off, the thing the next
+  person would get wrong. Nothing to save is a fine answer; a summary of what you did is not
+  what to save.
+- **Each cross-review round:** save a confirmed finding and its fix as a gotcha when it
+  reveals something non-obvious about the codebase.
+- **Delivery:** a short session summary — goal, what shipped, what is not covered, next step.
+
+Save durable facts only (decisions with their why, gotchas, conventions), never file lists,
+logs or restatements of the contract. The current request and current code always win over
+memory. Codex has no memory hook of its own: run the same saves through the memory CLI.

@@ -30,7 +30,8 @@ piece of work and overrides defaults key by key.
 | `review` | `"required"` makes the commit gate wait for a cross-review of the exact candidate being shipped. Project policy: a run can add it, never remove it. |
 | `criticalPaths` | Paths, `dir/` prefixes or globs. A change touching one requires a cross-review, same as above. Project and run lists are merged. |
 | `projectSkills` | The project's own skills routed to paths: `[{"use": "react-rules", "when": ["ui/", "*.tsx"]}]`. Printed when a run starts; `verify` names the ones that cover the changed files. Informational — it cannot know whether a skill was read — but it puts the right name in front of the agent at the right moment. Usually a project default. |
-| `reviewTimeoutMs` | Default 15 minutes. The transcript is kept even when the reviewer is killed. |
+| `reviewRounds` | Cap on review rounds per run. Past it, `review` still records the round but tells the author to stop and escalate. Project policy; no default. |
+| `reviewTimeoutMs` | Default 10 minutes. The transcript is kept even when the reviewer is killed. |
 
 RED is established causally: the tests must fail on the baseline **and** pass on the
 candidate when both are materialized the same way outside the project. If that control
@@ -48,7 +49,9 @@ generated output in ignored directories.
   runtime reviews the verified diff, read-only. `--adversarial` makes the reviewer attack
   every claim instead of reading for conformance, and requires it to list the claims it
   examined. `--fallback` runs only when the first reviewer cannot run at all, always
-  adversarially, and the record says so. Exit 0 with findings on stdout; non-zero when the reviewer is unavailable or
+  adversarially, and the record says so. Each round is numbered; the record carries
+  `converged` (no high/medium findings), `repeated` (findings unchanged since the previous
+  round) and the cap, and every round is kept in `reviews.jsonl`. Exit 0 with findings on stdout; non-zero when the reviewer is unavailable or
   its answer is malformed — never an empty pass. Findings are stored against the candidate
   they were made about.
 - `flowkit commit-message` — the block to append to a commit message: the contract as
