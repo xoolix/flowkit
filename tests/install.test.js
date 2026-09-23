@@ -44,7 +44,7 @@ test('init installs skills for both runtimes, the reviewer agent, the runtime an
 
   const settings = JSON.parse(p.read('.claude/settings.json'));
   const hook = settings.hooks.PreToolUse.find(entry => entry.matcher === 'Bash');
-  assert.match(hook.hooks[0].command, /\.flowkit\/bin\/flowkit" hook claude-pre-bash$/);
+  assert.match(hook.hooks[0].command, /\.flowkit\/bin\/flowkit" hook pre-bash$/);
   assert.deepEqual(JSON.parse(p.read('flowkit.json')), {regress: []});
   assert.match(p.read('AGENTS.md'), /flowkit:start[\s\S]*flow[\s\S]*flowkit:end/);
   // Claude Code reads AGENTS.md on its own when no CLAUDE.md exists: do not create one.

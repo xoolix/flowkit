@@ -141,7 +141,8 @@ review was not recorded.
 
 Report in this order: what changed, the `flowkit verify` summary as printed, what is
 not covered, and any decision the user still owes. Commit only when the user asks; a
-hook blocks `git commit` while the active run is unverified or stale.
+hook blocks `git commit` while the active run is unverified or stale, in Claude Code and
+in Codex (there, only once the user has trusted the project hook with `/hooks`).
 
 The commit is the durable record of the work — history is where people and agents look
 for *why*. Write the subject and the why yourself, in the repository's language and

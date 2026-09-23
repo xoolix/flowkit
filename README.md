@@ -27,8 +27,9 @@ findings remain, a finding that comes back unchanged is flagged as not fixed, an
 `reviewRounds` caps the rounds. Project policy (`review: "required"`,
 `criticalPaths`) can make that review mandatory.
 
-A hook blocks `git commit` inside agent sessions while the active run is unverified or
-has changed since it was verified.
+A hook blocks `git commit` inside agent sessions — Claude Code and Codex alike, they
+speak the same PreToolUse protocol — while the active run is unverified or has changed
+since it was verified.
 
 ## Install into a project
 
@@ -42,6 +43,7 @@ node /path/to/flow-kit/bin/flowkit init        # from the project root
 | `.claude/skills/*`, `.agents/skills/*` | the skills, for Claude Code and Codex |
 | `.claude/agents/flow-reviewer.md` | fresh-eyes reviewer used by the review brief |
 | `.claude/settings.json` | one `PreToolUse` hook on `Bash`, merged into existing settings |
+| `.codex/hooks.json` | the same hook for Codex, merged into existing hooks — **Codex runs a project hook only after you trust it once: open Codex in the project and run `/hooks`** |
 | `AGENTS.md` | a six-line managed pointer between `flowkit:start/end` markers (an existing `CLAUDE.md` gets only `@AGENTS.md`) |
 | `flowkit.json` | project defaults — put your regression commands here |
 

@@ -18,7 +18,7 @@ const USAGE = `flowkit — deterministic checks for agent-driven work
                                       recorded before the change, what was executed, checkable trailers
   flowkit status [id]                 attempts, time spent and whether the verdict is still fresh
   flowkit gate                        exit 2 when an active run is unverified or stale (for hooks)
-  flowkit hook <claude-pre-bash>      hook adapter: gates \`git commit\` inside agent sessions
+  flowkit hook pre-bash               hook adapter (Claude Code and Codex): gates \`git commit\` in agent sessions
   flowkit close [id]                  end a run, keeping its evidence
 
 Run config (JSON): {"tests": ["path/to/new.test"], "testCmd": ["npm","test","--","path"],
