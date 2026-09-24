@@ -1,0 +1,6 @@
+{
+  "regress": [["npm", "test"]],
+  "reviewer": "codex",
+  "reviewerFallback": "claude",
+  "reviewRounds": 3
+}

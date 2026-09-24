@@ -34,8 +34,11 @@ since it was verified.
 ## Install into a project
 
 ```sh
-node /path/to/flow-kit/bin/flowkit init        # from the project root
+git clone https://github.com/xoolix/flowkit ~/flowkit
+node ~/flowkit/bin/flowkit init                # from the project root
 ```
+
+Or `npm link` inside the clone once, then `flowkit init` anywhere.
 
 | Installed | Purpose |
 |---|---|
@@ -158,5 +161,5 @@ for decisions and gotchas only.
 ## Develop
 
 ```sh
-cd flow-kit && npm test
+npm test
 ```
