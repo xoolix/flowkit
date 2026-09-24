@@ -57,10 +57,19 @@ Code ignores `AGENTS.md`, so `init` adds a three-line managed block importing it
 disabled, Claude Code cannot read `AGENTS.md` directly — create a `CLAUDE.md` containing
 `@AGENTS.md`.
 
-**Shared repository you do not own?** `flowkit init --local` installs the same kit but
-hides it through `.git/info/exclude`, puts the hook in `.claude/settings.local.json`, and
-leaves `CLAUDE.md`, `AGENTS.md` and `.claude/settings.json` untouched — `git status` stays
-clean. The skills still trigger from their descriptions.
+`init` decides three things by itself, and says what it decided:
+
+- **Shared repository?** With more than one author in recent history it installs *local*:
+  hidden through `.git/info/exclude`, hook in `.claude/settings.local.json`, `CLAUDE.md`,
+  `AGENTS.md` and `.claude/settings.json` untouched — `git status` stays clean and the
+  skills still trigger from their descriptions. One author: installed into the tree for the
+  team to commit. `--local` and `--shared` override it.
+- **A first `flowkit.json`** from what the project already runs — its typecheck, lint and
+  test scripts, or the conventional command for pytest, Go, Cargo, Maven or Gradle —
+  check-mode commands only. Review it; an existing file is never rewritten.
+- **Skills only one runtime can see** (Claude Code does not read `.agents/`, Codex does not
+  read `.claude/`) are bridged with a relative symlink so both find them and there stays
+  one source. Under a local install the links are hidden like the rest.
 
 Re-running `init` upgrades files it installed and never overwrites a file you edited
 (it lists them under `kept`). Commit what it installs so the team and CI share it.

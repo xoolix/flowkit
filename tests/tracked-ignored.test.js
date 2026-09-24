@@ -31,7 +31,10 @@ test('a tracked file that .gitignore covers is part of the candidate, and the tr
   write('out/build.js', 'generated\n');
 
   const run = (...args) => spawnSync(process.execPath, [cli, ...args], {cwd: root, encoding: 'utf8', env});
-  fs.writeFileSync(config, JSON.stringify({tests: ['sum.test.js'], testCmd: [process.execPath, 'sum.test.js']}));
+  fs.writeFileSync(
+    config,
+    JSON.stringify({tests: ['sum.test.js'], testCmd: [process.execPath, 'sum.test.js']}),
+  );
   assert.equal(run('start', 'fix', '--config', config).status, 0);
   write('sum.test.js', "if(require('./sum').sum(2,3)!==5)process.exit(1)\n");
   write('sum.js', 'exports.sum = (a, b) => a + b;\n');

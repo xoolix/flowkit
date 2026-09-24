@@ -50,6 +50,8 @@ test('flowkit skills audits the project own skills: who can see each one, whethe
   p.skill('.claude/skills', 'mute', 'name: mute\ndescription:');
   p.skill('.agents/skills', 'diagnose', 'name: diagnose\ndescription: Diagnosis loop for hard bugs.');
   assert.equal(p.run('init').status, 0);
+  // init bridges one-runtime skills; a skill added after it is what the audit still catches.
+  fs.rmSync(path.join(p.root, '.claude/skills/data-gotchas'), {recursive: true, force: true});
 
   const result = p.run('skills');
   assert.equal(result.status, 0, result.stderr);

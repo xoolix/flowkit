@@ -4,8 +4,9 @@ const path = require('path');
 
 const USAGE = `flowkit — deterministic checks for agent-driven work
 
-  flowkit init [dir]                  install skills, agents and hooks into a project
-                                      --local: for a shared repo — hidden from Git, team files untouched
+  flowkit init [dir]                  install skills, agents and hooks into a project; decides by itself
+                                      whether to hide it from Git (several authors) and proposes flowkit.json
+                                      --local / --shared: override that decision
   flowkit skills                      what the kit ships and its state in this project, per runtime
   flowkit start <id> --config <file>  record the working tree as the baseline of a run
   flowkit verify [id]                 replay tests on the baseline, run them on the candidate,
@@ -55,15 +56,37 @@ function main(argv) {
   const core = require('../lib/verify');
   const out = value => console.log(JSON.stringify(value));
   if (!action || ['help', '--help', '-h'].includes(action)) return console.log(USAGE);
-  if (action === 'init')
-    return out(
-      require('../lib/install').install(rest.find(arg => !arg.startsWith('--')) || process.cwd(), {
-        local: rest.includes('--local'),
-      }),
+  if (action === 'init') {
+    const report = require('../lib/install').install(
+      rest.find(arg => !arg.startsWith('--')) || process.cwd(),
+      {
+        local: rest.includes('--local') ? true : undefined,
+        shared: rest.includes('--shared'),
+      },
     );
+    const lines = [
+      `flowkit init: ${report.local ? 'local install, hidden from Git' : 'installed into the tree'} (${report.localReason})`,
+    ];
+    if (report.proposedConfig)
+      lines.push(`  flowkit.json proposed — ${report.proposedConfig}; review its regress commands.`);
+    if (report.bridged.length) lines.push(`  bridged for the other runtime: ${report.bridged.join(', ')}`);
+    if (report.skipped.length)
+      lines.push(
+        `  project skills kept as they are: ${report.skipped
+          .map(p => p.split('/').at(-1))
+          .filter((v, i, a) => a.indexOf(v) === i)
+          .join(', ')}`,
+      );
+    for (const warning of report.warnings) lines.push(`  ! ${warning}`);
+    console.error(lines.join('\n'));
+    return out(report);
+  }
   if (action === 'skills') {
     const {skillStatus, projectSkills} = require('../lib/install');
-    const report = {...skillStatus(process.cwd()), project: projectSkills(process.cwd())};
+    const report = {
+      ...skillStatus(process.cwd()),
+      project: projectSkills(process.cwd()),
+    };
     const width = Math.max(...[...report.skills, ...report.project].map(skill => skill.name.length));
     const lines = report.skills.map(
       skill =>
@@ -113,7 +136,10 @@ function main(argv) {
     const verdict = core.verify(process.cwd(), rest[0]);
     console.error(summary(verdict));
     // stdout is what an agent keeps in context: the verdict without command output.
-    out({...verdict, steps: verdict.steps.map(({tail, argv, ...step}) => step)});
+    out({
+      ...verdict,
+      steps: verdict.steps.map(({tail, argv, ...step}) => step),
+    });
     if (!verdict.ok) process.exitCode = 1;
     return;
   }
