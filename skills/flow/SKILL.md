@@ -21,7 +21,9 @@ Pick the size from [sizing.md](sizing.md) and say which one you picked and why, 
 - **M** — two or more meaningful steps, or progress worth recovering if this session
   ended now; still one reviewable PR. Contract, tasks and evidence in one document,
   `work/<id>/feature.md`, short enough that the user actually reads it. Say in one line
-  that you created it and how many tasks it has. Get a yes before implementing.
+  that you created it and how many tasks it has. Get a yes before implementing — and when
+  the change has a shape (a component tree, a call flow, a file layout), show it with the
+  `show-me` skill: a diff of the tree or a Mermaid flow gets a better yes than prose.
 - **L** — more than one PR's worth, or unknowns that need deciding. Write the spec, then
   slice it with the `slicing` skill. Each slice then runs through this flow as S or M.
 
@@ -140,7 +142,10 @@ review was not recorded.
 ## 5. Deliver
 
 Report in this order: what changed, the `flowkit verify` summary as printed, what is
-not covered, and any decision the user still owes. Commit only when the user asks; a
+not covered, and any decision the user still owes. Where the change is easier to see
+than to read — a new flow, a moved boundary, a restructured directory — put one
+`show-me` view (pseudocode, tree, Mermaid or diff of shape) next to the words; pick the
+smallest that makes the point and do not add one when the words already do. Commit only when the user asks; a
 hook blocks `git commit` while the active run is unverified or stale, in Claude Code and
 in Codex (there, only once the user has trusted the project hook with `/hooks`).
 

@@ -125,7 +125,7 @@ alone), `project` (the project already had a skill of that name; never touched) 
 |---|---|
 | entry | `flow` (+ `sizing`, `briefs`, `verify` references) — this kit |
 | core | `tdd`, `diagnosing-bugs` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
-| on demand | `slicing` — this kit, adapted from `to-tickets` · `comment-writer` — adapted from gentle-ai · `codebase-design`, `code-review`, `grilling` — vendored |
+| on demand | `slicing` — this kit, adapted from `to-tickets` · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `codebase-design`, `code-review`, `grilling` — vendored |
 
 `flowkit skills` also audits **the project's own skills** — everything under `.claude/skills`
 and `.agents/skills` that the kit did not install: which runtime can see each one (Claude
