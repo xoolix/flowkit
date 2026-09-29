@@ -30,7 +30,7 @@ test('init installs the same commit gate for Codex, runnable from the session cw
   assert.equal(result.status, 0, result.stderr);
   const hooks = JSON.parse(p.read('.codex/hooks.json'));
   const entry = hooks.hooks.PreToolUse.find(e => e.matcher === 'Bash');
-  assert.equal(entry.hooks[0].command, 'node .flowkit/bin/flowkit hook pre-bash');
+  assert.match(entry.hooks[0].command, /git rev-parse --path-format=absolute --git-common-dir[\s\S]*hook pre-bash/);
   assert.equal(entry.hooks[0].type, 'command');
   // The report tells the user about the one step the kit cannot do for them.
   const report = JSON.parse(result.stdout.trim().split('\n').at(-1));

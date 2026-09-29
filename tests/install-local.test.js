@@ -36,7 +36,10 @@ test('init --local leaves a shared repository exactly as the team has it', () =>
   assert.ok(fs.existsSync(path.join(root, '.claude/skills/flow/SKILL.md')));
   assert.ok(fs.existsSync(path.join(root, '.agents/skills/flow/SKILL.md')));
   const local = JSON.parse(fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'));
-  assert.match(local.hooks.PreToolUse[0].hooks[0].command, /flowkit" hook pre-bash$/);
+  assert.match(
+    local.hooks.PreToolUse[0].hooks[0].command,
+    /git rev-parse --path-format=absolute --git-common-dir[\s\S]*hook pre-bash/,
+  );
 
   const config = root + '-run.json';
   process.on('exit', () => fs.rmSync(config, {force: true}));
