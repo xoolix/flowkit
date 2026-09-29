@@ -86,7 +86,10 @@ Ask for work as usual (`/flow add rate limiting to the login endpoint`, or just 
 it — the `flow` skill triggers on build/fix requests). The agent will:
 
 1. **Size** it — S: contract in chat · M: `work/<id>/feature.md`, one screen ·
-   L: spec, then vertical slices that each run as S or M.
+   L: spec, then vertical slices that each run as S or M. For M, the design comes before
+   the code and is what the user says yes to: agreed test seams, up to three anticipated
+   decisions, and tasks as tracer bullets — each one behaviour with its own proof, never a
+   trailing "regressions" task; more than four, or a dependent chain, is L.
 2. **Start** a run: `flowkit start <id> --config run.json` (tests, test command, scope).
 3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session.
 4. **Verify**: `flowkit verify` — exit 0 or it is not done.

@@ -97,5 +97,5 @@ test('show-me ships as an on-demand skill and the flow skill points at it for co
   assert.match(fs.readFileSync(path.join(kit, skill.license), 'utf8'), /MIT License[\s\S]*HumanLayer/);
   assert.match(fs.readFileSync(path.join(kit, 'skills/show-me/SKILL.md'), 'utf8'), /^name: show-me$/m);
   const flow = fs.readFileSync(path.join(kit, 'skills/flow/SKILL.md'), 'utf8');
-  assert.equal((flow.match(/`show-me`/g) || []).length, 2, 'named once for the M contract, once for delivery');
+  assert.equal((flow.match(/`show-me`/g) || []).length, 3, 'named for the M contract, the design step, and delivery');
 });

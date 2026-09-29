@@ -47,9 +47,27 @@ its stack's conventions, its domain traps, how its team writes — and they win:
   its description lets it trigger, and which duplicate a kit skill. Tell the user about a
   skill that matters and that you cannot see — do not work around it silently.
 
-## 2. Start the run — before touching code
+## 2. Design the work (M), then start the run — before touching code
 
-Write the run config to a temp file and start. This records the working tree as the
+For M work the contract alone is not what the user says yes to; the design is, and it is
+done before any code, not discovered task by task while implementing. Fill these sections
+of `feature.md`, in this order, and show the result for the yes:
+
+- **Seams under test** — the public interfaces the tests will exercise. A test at an
+  unagreed seam is a test that will be argued about later; agree them now.
+- **Design** — up to three decisions you can see coming: reuse this or build that, where
+  the state lives, which boundary moves. Each with its reason. When one has a shape (a
+  component tree, a call flow, a file layout), show it with `show-me` as a diff of the tree
+  rather than describing it. What you cannot see yet is not a decision; leave it to
+  Decisions as it comes up.
+- **Tasks** — tracer bullets: each one cuts through every layer a single behaviour needs
+  and is demonstrable on its own, with its seam and its proof named up front. Declare
+  `blocked_by` when a task truly needs another first; a prefactor that makes later tasks
+  easy is its own task and goes first. Regressions and review are not a task — `verify`
+  does that at the end. More than four tasks, or tasks that depend on each other in a
+  chain, means this is L: say so and use the `slicing` skill instead.
+
+Then write the run config to a temp file and start. This records the working tree as the
 baseline every later claim is checked against. See [verify.md](verify.md) for the fields.
 
 ```sh

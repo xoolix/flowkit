@@ -8,7 +8,7 @@ too much and nobody reads it. Pick the smallest size whose conditions all hold.
 | Diff | one sentence describes it | several files or behaviours | more than ~400 changed lines, or several PRs |
 | Domains | one | one or two | several, or a cross-cutting change |
 | Unknowns | none | none that block starting | decisions or research still open |
-| Steps | one | two or more meaningful steps, or progress worth recovering if the session ended now | many, across PRs |
+| Steps | one | two to four tracer-bullet tasks, or progress worth recovering if the session ended now | more than four tasks, tasks that depend on each other in a chain, or several PRs |
 | Contract | 2–5 lines in chat | `work/<id>/feature.md` | spec + slices |
 | User gate | none — proceed | confirms the contract | confirms the spec, then the slicing |
 
@@ -57,14 +57,18 @@ evidence and the next step in the same document follows gentle-ai's ODD.
 ## Seams under test
 - <public interface(s) the tests will exercise — types, signatures, config shapes>
 
+## Design
+- <a decision you can see coming: reuse X vs build Y, where the state lives, which boundary
+  moves — with its reason; a `show-me` diff of the tree or flow when it has a shape>
+
 ## Tasks
-- [ ] T1 — <one meaningful step> · proves: B1 · evidence: —
-- [ ] T2 — <next step> · proves: B2 · evidence: —
+- [ ] T1 — <one behaviour, through every layer it needs> · seam: <which> · proves: B1 · evidence: —
+- [ ] T2 — <next behaviour> · seam: <which> · proves: B2 · blocked_by: T1 · evidence: —
 
 **Next:** <what to do first if this session ended right now>
 
 ## Decisions
-- <decision> — <reason>
+- <decision made while implementing> — <reason>
 ```
 
 Rules that keep it worth reading:
@@ -74,9 +78,21 @@ Rules that keep it worth reading:
 - **Behavioural, not procedural.** Say what the system should do, not which edits to make.
 - **Every behaviour is independently checkable** and has a number (B1, B2…) so tests,
   tasks, review findings and the delivery report can point at it.
+- **A task is a tracer bullet**: one behaviour, through every layer it needs, demonstrable
+  on its own, with its seam and its proof named before the work starts. "Identity and
+  welcome" then "conversation and controls" are layers, not tasks. A prefactor that makes
+  the rest easy is a task and goes first. Declare `blocked_by` only for a real dependency.
+- **Regressions, typecheck and review are not a task.** `flowkit verify` runs them at the
+  end for every task; a trailing "regressions and visual review" task is padding, and
+  three tasks where two are the work and one is verification is not a breakdown.
+- **Design comes before Tasks and is shown for the yes.** Up to three anticipated decisions
+  with their reasons. Decisions that only appear while implementing go under Decisions as
+  they come up — many of those is a sign the design step was skipped.
 - **A task is checked only after you observed its proof**, and the proof is written beside
   it: the test name, or the `flowkit verify` line and time. "Done" without evidence stays
   unchecked. Update **Next** whenever you stop — it is what makes the work resumable.
+- **More than four tasks, or a chain of dependent tasks, is L.** Do not squeeze it into one
+  document and one PR: use the `slicing` skill and give each slice its own run.
 - **Decisions** is for choices a future reader would question. Promote one to `docs/adr/`
   (a single paragraph is enough) only when it is hard to reverse, surprising without
   context, *and* the result of a real trade-off. Most work has none.
