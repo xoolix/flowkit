@@ -159,3 +159,19 @@ test('in a shared install the bridge links are ordinary files for the team to co
   assert.deepEqual(result.json.bridged, ['.claude/skills/domain-traps']);
   assert.match(p.status(), /\.claude\/skills\/domain-traps/);
 });
+
+test('a lint script that rewrites files is never proposed as a regression; eslint goes in check mode', () => {
+  const p = project();
+  p.write(
+    'package.json',
+    JSON.stringify({
+      scripts: {lint: 'eslint "{src,test}/**/*.ts" --fix', format: 'prettier --write .', test: 'jest'},
+      devDependencies: {eslint: '9'},
+    }),
+  );
+  p.write('yarn.lock', '');
+  p.init();
+  const config = JSON.parse(fs.readFileSync(path.join(p.root, 'flowkit.json'), 'utf8'));
+  assert.ok(!config.regress.some(argv => argv.includes('lint') || argv.includes('format')), JSON.stringify(config.regress));
+  assert.deepEqual(config.regress, [['npx', 'eslint', '{src,test}/**/*.ts'], ['yarn', 'test']]);
+});
