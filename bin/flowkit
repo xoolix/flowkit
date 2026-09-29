@@ -54,7 +54,10 @@ function summary(verdict) {
 function main(argv) {
   const [action, ...rest] = argv;
   const core = require('../lib/verify');
-  const out = value => console.log(JSON.stringify(value));
+  // The JSON is for an agent or a script; a person at a terminal gets the summary only.
+  const out = value => {
+    if (!process.stdout.isTTY || rest.includes('--json')) console.log(JSON.stringify(value));
+  };
   if (!action || ['help', '--help', '-h'].includes(action)) return console.log(USAGE);
   if (action === 'init') {
     const report = require('../lib/install').install(
@@ -82,10 +85,11 @@ function main(argv) {
     return out(report);
   }
   if (action === 'skills') {
-    const {skillStatus, projectSkills} = require('../lib/install');
+    const {skillStatus, projectSkills, guidance} = require('../lib/install');
     const report = {
       ...skillStatus(process.cwd()),
       project: projectSkills(process.cwd()),
+      guidance: guidance(process.cwd()),
     };
     const width = Math.max(...[...report.skills, ...report.project].map(skill => skill.name.length));
     const lines = report.skills.map(
@@ -106,6 +110,14 @@ function main(argv) {
         for (const issue of skill.issues) lines.push(`${' '.repeat(width)}  ! ${issue}`);
       }
     }
+    const g = report.guidance;
+    lines.push(
+      '',
+      'Instruction files (the conventions each runtime works from):',
+      `  Claude Code reads: ${g.readBy.claude.join(', ') || 'nothing'}`,
+      `  Codex reads:       ${g.readBy.codex.join(', ') || 'nothing'}`,
+    );
+    for (const issue of g.issues) lines.push(`  ! ${issue}`);
     console.error(lines.join('\n'));
     return out(report);
   }

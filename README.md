@@ -127,6 +127,14 @@ alone), `project` (the project already had a skill of that name; never touched) 
 | core | `tdd`, `diagnosing-bugs` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
 | on demand | `slicing` — this kit, adapted from `to-tickets` · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `codebase-design`, `code-review`, `grilling` — vendored |
 
+`flowkit skills` also reports **the instruction files**: which of `AGENTS.md`, `CLAUDE.md`,
+`.claude/CLAUDE.md` and `.claude/rules/` exist, which runtime reads each — Claude Code reads
+`AGENTS.md` only when there is no `CLAUDE.md`, or when that file imports it; Codex reads
+`AGENTS.md` and nothing under `.claude/` — and whether a runtime is left with no
+conventions at all (a file holding only the flowkit pointer does not count). A local
+install never writes `AGENTS.md`, so on a shared repository without one the report will say
+so: the conventions the team wants agents to follow belong in an `AGENTS.md` the team commits.
+
 `flowkit skills` also audits **the project's own skills** — everything under `.claude/skills`
 and `.agents/skills` that the kit did not install: which runtime can see each one (Claude
 Code does not read `.agents/`), whether it has a description to trigger on, and whether it
