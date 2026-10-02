@@ -96,6 +96,12 @@
       "version": "1.0.1@bba9d13ab34f",
       "license": "third-party/humanlayer-skills.LICENSE",
       "when": "The user needs to see the current topic, not read it: a component or call tree, a file layout, a Mermaid flow, or a diff of shape — before agreeing to an M contract, when explaining a design, or at delivery."
+    },
+    {
+      "name": "pr-review",
+      "role": "on-demand",
+      "origin": "flowkit",
+      "when": "Reviewing someone else's PR or branch: Standards and Spec from code-review plus a Lean axis for over-engineering, ending in draft comments."
     }
   ]
 }
