@@ -129,7 +129,10 @@ test('a project-owned copy of a kit skill is compared with the kit version, neve
   own('tdd', true);
   const run = (...args) => spawnSync(process.execPath, [cli, ...args], {cwd: root, encoding: 'utf8', env});
   assert.equal(run('init', '--shared').status, 0);
-  const result = run('skills', '--json');
+  // Through the installed copy, which has no skills/ beside lib/: the comparison must
+  // still know what the kit's files look like.
+  const installed = path.join(root, '.flowkit/bin/flowkit');
+  const result = spawnSync(process.execPath, [installed, 'skills', '--json'], {cwd: root, encoding: 'utf8', env});
   const status = Object.fromEntries(JSON.parse(result.stdout.trim().split('\n').at(-1)).skills.map(s => [s.name, s]));
   assert.equal(status.grilling.codex, 'project');
   assert.equal(status.grilling.differsFromKit, false);
