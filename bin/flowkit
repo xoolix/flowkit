@@ -92,10 +92,14 @@ function main(argv) {
       guidance: guidance(process.cwd()),
     };
     const width = Math.max(...[...report.skills, ...report.project].map(skill => skill.name.length));
-    const lines = report.skills.map(
-      skill =>
-        `${skill.name.padEnd(width)}  ${skill.role.padEnd(9)}  claude: ${skill.claude.padEnd(9)}  codex: ${skill.codex.padEnd(9)}  ${skill.origin}`,
-    );
+    const lines = report.skills.flatMap(skill => [
+      `${skill.name.padEnd(width)}  ${skill.role.padEnd(9)}  claude: ${skill.claude.padEnd(9)}  codex: ${skill.codex.padEnd(9)}  ${skill.origin}`,
+      ...(skill.differsFromKit
+        ? [
+            `${' '.repeat(width)}  · the project's copy differs from the kit's ${skill.origin.split('@')[1] || 'version'} in: ${skill.differsFromKit.join(', ')}`,
+          ]
+        : []),
+    ]);
     if (report.project.length) {
       lines.push(
         '',

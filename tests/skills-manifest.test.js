@@ -115,3 +115,27 @@ test('retro and pr ship from Pocock 1.3.1, every Pocock skill is pinned to that 
   assert.match(flow, /`pr`/);
   assert.match(flow, /pull request/i);
 });
+
+test('a project-owned copy of a kit skill is compared with the kit version, never replaced', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-drift-')));
+  process.on('exit', () => fs.rmSync(root, {recursive: true, force: true}));
+  spawnSync('git', ['init', '-q'], {cwd: root});
+  const own = (name, mutate) => {
+    const dir = path.join(root, '.agents/skills', name);
+    fs.cpSync(path.join(kit, 'skills', name), dir, {recursive: true});
+    if (mutate) fs.appendFileSync(path.join(dir, 'SKILL.md'), '\nlocal note\n');
+  };
+  own('grilling', false);
+  own('tdd', true);
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], {cwd: root, encoding: 'utf8', env});
+  assert.equal(run('init', '--shared').status, 0);
+  const result = run('skills', '--json');
+  const status = Object.fromEntries(JSON.parse(result.stdout.trim().split('\n').at(-1)).skills.map(s => [s.name, s]));
+  assert.equal(status.grilling.codex, 'project');
+  assert.equal(status.grilling.differsFromKit, false);
+  assert.equal(status.tdd.codex, 'project');
+  assert.deepEqual(status.tdd.differsFromKit, ['SKILL.md']);
+  assert.match(result.stderr, /tdd[^\n]*\n[^\n]*differs from the kit[^\n]*SKILL\.md/i);
+  assert.doesNotMatch(result.stderr, /grilling.*differs/i);
+  assert.match(fs.readFileSync(path.join(root, '.agents/skills/tdd/SKILL.md'), 'utf8'), /local note/, 'never touched');
+});
