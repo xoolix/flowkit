@@ -11,7 +11,7 @@
       "name": "tdd",
       "role": "core",
       "origin": "mattpocock/skills",
-      "version": "1.2.3",
+      "version": "1.3.1",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "While implementing: one behaviour, one failing test, minimal code, at a public seam."
     },
@@ -28,7 +28,7 @@
       "name": "diagnosing-bugs",
       "role": "core",
       "origin": "mattpocock/skills",
-      "version": "1.2.3",
+      "version": "1.3.1",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "The moment a fix does not work first time, or the cause of a bug or slowdown is unclear.",
       "covers": [
@@ -51,7 +51,7 @@
       "name": "codebase-design",
       "role": "on-demand",
       "origin": "mattpocock/skills",
-      "version": "1.2.3",
+      "version": "1.3.1",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "The shape of an interface or the place of a test seam is itself in question.",
       "covers": [
@@ -62,7 +62,7 @@
       "name": "code-review",
       "role": "on-demand",
       "origin": "mattpocock/skills",
-      "version": "1.2.3",
+      "version": "1.3.1",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "A standards-and-spec review of a branch or PR, beyond the cross-review of one verified diff.",
       "covers": [
@@ -73,7 +73,7 @@
       "name": "grilling",
       "role": "on-demand",
       "origin": "mattpocock/skills",
-      "version": "1.2.3",
+      "version": "1.3.1",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "The user wants an L spec or a design stress-tested before it is sliced.",
       "covers": [
@@ -102,6 +102,22 @@
       "role": "on-demand",
       "origin": "flowkit",
       "when": "Reviewing someone else's PR or branch: Standards and Spec from code-review plus a Lean axis for over-engineering, ending in draft comments."
+    },
+    {
+      "name": "pr",
+      "role": "core",
+      "origin": "mattpocock/skills",
+      "version": "1.3.1",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "Writing a pull request body: summary as the smallest visual, before/after evidence, and Merge Danger (one-way or two-way door, blast radius)."
+    },
+    {
+      "name": "retro",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.3.1",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "After a session that went badly or slowly: proposes changes to the agent's environment — navigation pointers, automated checks, reviewer rules, steering-file no-ops, tool economy — not to the code."
     }
   ]
 }

@@ -180,6 +180,13 @@ review, and trailers a reader can check (`Verified-Tree` equals the commit's tre
 commit the whole verified work). Follow the repository's rules on attribution; add none
 of your own. After delivery: `node .flowkit/bin/flowkit close`.
 
+When the user asks to open a pull request, write its body with the `pr` skill: the
+summary as the smallest visual that makes the change clear, before/after evidence (the
+`flowkit verify` summary counts as execution evidence; a screenshot beats it for visual
+work), and **Merge Danger** — whether this is a one-way or two-way door, and the blast
+radius. The commit holds the contract and the verification; the PR body holds what a
+reviewer needs before reading the diff. Pushing and opening the PR are the user's call.
+
 ## Memory — save as you go, not at the end
 
 If a memory tool (such as Engram) is available, it is part of the steps above, not a

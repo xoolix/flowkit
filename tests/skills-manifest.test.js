@@ -99,3 +99,19 @@ test('show-me ships as an on-demand skill and the flow skill points at it for co
   const flow = fs.readFileSync(path.join(kit, 'skills/flow/SKILL.md'), 'utf8');
   assert.equal((flow.match(/`show-me`/g) || []).length, 3, 'named for the M contract, the design step, and delivery');
 });
+
+test('retro and pr ship from Pocock 1.3.1, every Pocock skill is pinned to that version, and flow uses pr for the PR body', () => {
+  const skills = manifest().skills;
+  const pocock = skills.filter(s => s.origin === 'mattpocock/skills');
+  assert.ok(pocock.length >= 7, 'tdd, diagnosing-bugs, codebase-design, code-review, grilling, retro, pr');
+  for (const s of pocock) assert.equal(s.version, '1.3.1', s.name);
+  assert.equal(skills.find(s => s.name === 'retro').role, 'on-demand');
+  assert.equal(skills.find(s => s.name === 'pr').role, 'core');
+  assert.match(fs.readFileSync(path.join(kit, 'skills/pr/SKILL.md'), 'utf8'), /Merge Danger/);
+  assert.match(fs.readFileSync(path.join(kit, 'skills/retro/SKILL.md'), 'utf8'), /^name: retro$/m);
+  // 1.3.1 renamed CONTEXT.md to GLOSSARY.md; a vendored copy still saying CONTEXT.md is stale.
+  assert.doesNotMatch(fs.readFileSync(path.join(kit, 'skills/tdd/SKILL.md'), 'utf8'), /CONTEXT\.md/);
+  const flow = fs.readFileSync(path.join(kit, 'skills/flow/SKILL.md'), 'utf8');
+  assert.match(flow, /`pr`/);
+  assert.match(flow, /pull request/i);
+});

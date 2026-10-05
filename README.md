@@ -95,6 +95,8 @@ it — the `flow` skill triggers on build/fix requests). The agent will:
 4. **Verify**: `flowkit verify` — exit 0 or it is not done.
 5. **Cross-review** (M/L or risky work): `flowkit review --by <the other runtime>`; reproduce
    each finding with a failing test, fix, verify, review again. Then deliver.
+6. **Pull request**, when asked: body from the `pr` skill — smallest visual, before/after
+   evidence, and Merge Danger (one-way or two-way door, blast radius).
 
 ```text
 flowkit verify add-rate-limit: VERIFIED
@@ -127,8 +129,8 @@ alone), `project` (the project already had a skill of that name; never touched) 
 | Role | Skills |
 |---|---|
 | entry | `flow` (+ `sizing`, `briefs`, `verify` references) — this kit |
-| core | `tdd`, `diagnosing-bugs` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
-| on demand | `slicing` — this kit, adapted from `to-tickets` · `pr-review` — this kit: Standards + Spec from `code-review` plus a Lean axis, for colleagues' PRs · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `codebase-design`, `code-review`, `grilling` — vendored |
+| core | `tdd`, `diagnosing-bugs`, `pr` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
+| on demand | `slicing` — this kit, adapted from `to-tickets` · `pr-review` — this kit: Standards + Spec from `code-review` plus a Lean axis, for colleagues' PRs · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `codebase-design`, `code-review`, `grilling`, `retro` — vendored |
 
 `flowkit skills` also reports **the instruction files**: which of `AGENTS.md`, `CLAUDE.md`,
 `.claude/CLAUDE.md` and `.claude/rules/` exist, which runtime reads each — Claude Code reads
@@ -151,7 +153,7 @@ ones that must be used to paths in `flowkit.json`:
 
 `comment-writer` is adapted from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai) (MIT).
 Vendored skills are verbatim from [mattpocock/skills](https://github.com/mattpocock/skills)
-1.2.3 (MIT, see `third-party/`). The M contract template follows his agent brief.
+1.3.1 (MIT, see `third-party/`). The M contract template follows his agent brief.
 
 Memory (Engram or any other tool) is optional: the `flow` skill uses it when present,
 for decisions and gotchas only.
