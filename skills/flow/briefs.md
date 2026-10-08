@@ -55,6 +55,39 @@ Treat each finding as a claim to reproduce, not a verdict: write the failing tes
 If it goes red, fix it and verify again. If you cannot make it fail, tell the user why you
 are dismissing it.
 
+## Reproduce — one finding, one failing test, in parallel
+
+A review round that returns two or more high or medium findings is reproduced in
+parallel, one subagent per finding, each in its own worktree. Reproducing them one after
+another in this session is what makes a round take an hour and fills your context with
+test output; the findings are independent claims and can be tried at the same time. A
+single finding you reproduce yourself.
+
+The subagent does not fix anything and does not judge the finding: it either produces a
+test that fails on the current code for the scenario described, or reports that it could
+not. Give it the finding verbatim as the reviewer wrote it.
+
+```
+GOAL: write the test that fails on the current code for this review finding, so the fix
+  can be made against something that goes red.
+KNOWN: contract <path or pasted>. The finding, verbatim: <severity, file:line, behaviour,
+  description, scenario>. Test command: <argv>. Existing tests for this area: <path(s)>;
+  add to them in the style they use. Do not change code outside the test file. Do not fix.
+LOOK AT: <the file:line of the finding and the test file(s)>.
+DONE WHEN: the test runs and fails for the reason the finding describes — or you have tried
+  the scenario and two variants of it and the code behaves correctly.
+RETURN: RED with the test file path, the test name and the last 10 lines of the failing
+  output; or CANNOT with the inputs you tried and what the code did instead. At most 100
+  words besides the output.
+```
+
+Launch all of them in one message. Then, for each `RED`, bring the test into the
+workspace, fix the code until it passes, and continue; for each `CANNOT`, say to the user
+which finding you are dismissing and what was tried — the subagent's attempt is the
+evidence. A test that goes red without exercising the described scenario (it fails on a
+missing import, a typo, a wrong fixture) is not a reproduction; read it before trusting it.
+When all fixes are in: `verify`, then `review` again.
+
 ## Slice — independent implementation in parallel
 
 Only when slices share no files and no undecided interface. Otherwise implement them

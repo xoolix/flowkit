@@ -16,6 +16,11 @@ Move **up** one size when the change touches auth/permissions, payments, data mi
 a public API or integration contract, concurrency, or anything hard to roll back.
 Move up when you are unsure. Never move down to save time.
 
+The review tells you afterwards whether the size was right: when a cross-review round
+returns findings spread over several files in different domains, and the next round
+finds new ones again, the change was L and should have been sliced. Say so in the
+delivery, and size the next piece of that work accordingly.
+
 ## S — contract in chat, recorded in the run
 
 Show it in chat and put the same text in the run config as `contractText`, so it reaches

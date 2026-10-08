@@ -140,6 +140,9 @@ Each finding is a **claim to reproduce, not a verdict**. For every high or mediu
 write the failing test its scenario describes. Red → it is real: fix it, `verify`, and
 `review` again (a fix is new code nobody else has read). Cannot make it fail → tell the
 user what you tried and why you are dismissing it. Never argue a finding away in prose.
+Two or more such findings in one round are reproduced **in parallel**, one subagent per
+finding, with the Reproduce brief in [briefs.md](briefs.md); a single one you reproduce
+yourself.
 
 The record says when to stop, and you follow it, not your own reading of the findings:
 
