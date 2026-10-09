@@ -134,6 +134,10 @@ function main(argv) {
       rest.find((arg, i) => i !== flag && i !== flag + 1),
       config,
     );
+    // The one moment the agent is certain to be about to work in this repo, on this
+    // branch: a repo with no conventions here is worth a line before any code is written.
+    for (const issue of require('../lib/install').guidance(process.cwd()).issues)
+      console.error(`! ${issue}`);
     // Said at the start, while it can still shape the work.
     if (started.projectSkills.length)
       console.error(

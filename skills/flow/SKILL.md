@@ -183,6 +183,12 @@ review, and trailers a reader can check (`Verified-Tree` equals the commit's tre
 commit the whole verified work). Follow the repository's rules on attribution; add none
 of your own. After delivery: `node .flowkit/bin/flowkit close`.
 
+A commit that changes how agents work in the repository — `AGENTS.md`, the conventions, a
+skill every branch needs — belongs on the branch the others are cut from, not on the
+feature branch you happen to be on: it disappears the moment the branch changes, and
+nothing says so. When the user wants it on the current branch anyway, say in one line that
+it only takes effect there until that branch merges.
+
 When the user asks to open a pull request, write its body with the `pr` skill: the
 summary as the smallest visual that makes the change clear, before/after evidence (the
 `flowkit verify` summary counts as execution evidence; a screenshot beats it for visual
