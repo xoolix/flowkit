@@ -153,7 +153,8 @@ ones that must be used to paths in `flowkit.json`:
 
 `comment-writer` is adapted from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai) (MIT).
 Vendored skills are verbatim from [mattpocock/skills](https://github.com/mattpocock/skills)
-1.3.1 (MIT, see `third-party/`). The M contract template follows his agent brief.
+(MIT, see `third-party/`); the pin in `skills.json` names the release and, when the copies
+were taken past it, the upstream commit. The M contract template follows his agent brief.
 
 Memory (Engram or any other tool) is optional: the `flow` skill uses it when present,
 for decisions and gotchas only.

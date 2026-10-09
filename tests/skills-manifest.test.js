@@ -104,7 +104,11 @@ test('retro and pr ship from Pocock 1.3.1, every Pocock skill is pinned to that 
   const skills = manifest().skills;
   const pocock = skills.filter(s => s.origin === 'mattpocock/skills');
   assert.ok(pocock.length >= 7, 'tdd, diagnosing-bugs, codebase-design, code-review, grilling, retro, pr');
-  for (const s of pocock) assert.equal(s.version, '1.3.1', s.name);
+  // One pin for all of them: the release, plus the upstream commit when the vendored
+  // copies were taken past it. Mixed pins would hide which copies are stale.
+  const pins = new Set(pocock.map(s => s.version));
+  assert.equal(pins.size, 1, [...pins].join(' / '));
+  assert.match([...pins][0], /^1\.3\.1(\+[0-9a-f]{7,40})?$/);
   assert.equal(skills.find(s => s.name === 'retro').role, 'on-demand');
   assert.equal(skills.find(s => s.name === 'pr').role, 'core');
   assert.match(fs.readFileSync(path.join(kit, 'skills/pr/SKILL.md'), 'utf8'), /Merge Danger/);
