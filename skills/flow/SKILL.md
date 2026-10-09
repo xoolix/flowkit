@@ -15,6 +15,12 @@ the work is verified: `flowkit verify` decides that, from what it executes.
 Read the code the request touches before asking anything. Ask the user only product
 decisions you cannot settle from the code; look facts up yourself.
 
+When the fact you are missing lives outside the repository — what a dependency actually
+does, what an API guarantees, what a spec requires — and the answer would change the size
+or the design, settle it first with the `research` skill: a background agent reads the
+primary sources while you keep working, and leaves one cited Markdown file in the repo.
+Guessing at that point is what turns an M into three review rounds.
+
 Pick the size from [sizing.md](sizing.md) and say which one you picked and why, in one line:
 
 - **S** — you could describe the diff in one sentence. Contract: 2–5 lines in chat. No file.
@@ -187,7 +193,9 @@ A commit that changes how agents work in the repository — `AGENTS.md`, the con
 skill every branch needs — belongs on the branch the others are cut from, not on the
 feature branch you happen to be on: it disappears the moment the branch changes, and
 nothing says so. When the user wants it on the current branch anyway, say in one line that
-it only takes effect there until that branch merges.
+it only takes effect there until that branch merges. Write the document itself with the
+`writing-for-agents` skill: the wording of a pointer, not its target, decides whether the
+next agent reaches the material.
 
 When the user asks to open a pull request, write its body with the `pr` skill: the
 summary as the smallest visual that makes the change clear, before/after evidence (the

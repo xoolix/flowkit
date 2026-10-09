@@ -118,6 +118,22 @@
       "version": "1.3.1+49dd158",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "After a session that went badly or slowly: proposes changes to the agent's environment — navigation pointers, automated checks, reviewer rules, steering-file no-ops, tool economy — not to the code."
+    },
+    {
+      "name": "research",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.3.1+49dd158",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "An unknown has to be settled against primary sources — docs, a spec, a dependency's own code — before the work can be sized or designed; the findings land as one Markdown file in the repository."
+    },
+    {
+      "name": "writing-for-agents",
+      "role": "on-demand",
+      "origin": "mattpocock/skills",
+      "version": "1.3.1+49dd158",
+      "license": "third-party/mattpocock-skills.LICENSE",
+      "when": "Writing or changing a document an agent consumes: a skill, AGENTS.md, a doc reached by a pointer — context pointers, the two loads, the information hierarchy, completion criteria."
     }
   ]
 }
