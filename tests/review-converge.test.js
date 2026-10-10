@@ -32,7 +32,10 @@ console.log(JSON.stringify({item:{type:'agent_message',text:JSON.stringify({stat
   spawnSync('git', ['init', '-q'], {cwd: root});
   fs.writeFileSync(path.join(root, 'sum.js'), 'exports.sum = (a, b) => a - b;\n');
   fs.writeFileSync(path.join(root, 'flowkit.json'), JSON.stringify({reviewer: 'codex', ...policy}));
-  const {NODE_TEST_CONTEXT, ...inherited} = process.env;
+  // The markers of the session running these tests would decide who reviews; these cases
+  // are about the other inputs, so they are stripped.
+  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, ...inherited} =
+    process.env;
   const env = {...inherited, PATH: tools + path.delimiter + process.env.PATH, QUEUE: queue};
   const flowkit = (...args) => {
     const result = spawnSync(process.execPath, [cli, ...args], {cwd: root, encoding: 'utf8', env});

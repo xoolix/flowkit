@@ -16,10 +16,14 @@ asking a model — that:
 4. the project's **regression commands** pass,
 5. no verification command **rewrote the project**,
 
-Then `flowkit review --by codex|claude` has **the other model** review the verified diff
-against the contract, read-only; findings are recorded against that exact candidate and
-treated as claims to reproduce with a failing test. When the other model is unavailable,
-`--fallback` runs a fresh instance of the same model in adversarial stance — it must list
+Then `flowkit review` has **the other model** review the verified diff against the
+contract, read-only; findings are recorded against that exact candidate and treated as
+claims to reproduce with a failing test. It reads from the session which runtime is
+running it and reviews with the other one, so the same repository gets a real cross-family
+review whichever runtime the work was done from; `--by` overrides it, and a review by the
+family that wrote the code is always adversarial and recorded as same-family. When the
+other model is unavailable, `--fallback` runs a fresh instance of the same model in
+adversarial stance — it must list
 and attack every claim — and the record says it is a fallback, not a cross-model review.
 A reviewer that *answered* is never replaced: a malformed answer fails. The loop
 converges by rule, not by taste: another round is warranted only while high or medium
@@ -93,7 +97,7 @@ it — the `flow` skill triggers on build/fix requests). The agent will:
 2. **Start** a run: `flowkit start <id> --config run.json` (tests, test command, scope).
 3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session.
 4. **Verify**: `flowkit verify` — exit 0 or it is not done.
-5. **Cross-review** (M/L or risky work): `flowkit review --by <the other runtime>`; reproduce
+5. **Cross-review** (M/L or risky work): `flowkit review`, which picks the runtime you are not; reproduce
    each finding with a failing test, fix, verify, review again. Then deliver.
 6. **Pull request**, when asked: body from the `pr` skill — smallest visual, before/after
    evidence, and Merge Danger (one-way or two-way door, blast radius).

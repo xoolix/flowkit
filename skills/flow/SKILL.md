@@ -127,9 +127,15 @@ For M and L work, or anything touching auth, data integrity, concurrency or a pu
 contract, have the runtime you are **not** review it:
 
 ```sh
-node .flowkit/bin/flowkit review --by codex --fallback claude    # you are Claude
-node .flowkit/bin/flowkit review --by claude --fallback codex    # you are Codex
+node .flowkit/bin/flowkit review          # picks the runtime you are not, from your session
+node .flowkit/bin/flowkit review --by codex --fallback claude    # or name both yourself
 ```
+
+Left alone, the tool reads which runtime is running it and sends the review to the other
+one, with yourself as the fallback — that is a fact about this session, where a default
+stored in the project would be wrong on the days the work is done from the other runtime.
+Name `--by` when you have a reason to; asking for your own family is allowed, and then the
+review is always adversarial and reported as same-family.
 
 `--fallback` names yourself: if the other runtime is unavailable (not installed, out of
 quota, timed out), a fresh read-only instance of your own model reviews instead, in
