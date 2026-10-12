@@ -68,7 +68,9 @@ function main(argv) {
       },
     );
     const lines = [
-      `flowkit init: ${report.local ? 'local install, hidden from Git' : 'installed into the tree'} (${report.localReason})`,
+      report.linkedTo
+        ? `flowkit init: linked to the install in ${report.linkedTo} (${report.changed.length} link${report.changed.length === 1 ? '' : 's'}); runs and evidence stay in this worktree`
+        : `flowkit init: ${report.local ? 'local install, hidden from Git' : 'installed into the tree'} (${report.localReason})`,
     ];
     if (report.proposedConfig)
       lines.push(`  flowkit.json proposed — ${report.proposedConfig}; review its regress commands.`);
