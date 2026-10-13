@@ -59,12 +59,35 @@ test('a repository with several authors is installed as --local unless told othe
   assert.ok(fs.existsSync(path.join(p.root, '.claude/settings.local.json')));
 });
 
-test('a repository with one author is installed into the tree', () => {
+test('one author and no remote is a repository of your own: installed into the tree', () => {
   const p = project({authors: ['me', 'me', 'me']});
   const result = p.init();
   assert.equal(result.json.local, false);
+  assert.match(result.json.localReason, /no remote/);
   assert.ok(fs.existsSync(path.join(p.root, '.claude/settings.json')));
   assert.notEqual(p.status(), '');
+});
+
+// A new repository in a team's organisation has one author and, on its first day, no
+// commits at all — and installing into the tree there writes files the team will pull.
+// Twice in one session that guess put a pointer block in someone's AGENTS.md by accident.
+test('a thin history with a remote is read as shared: nothing of the team is written', () => {
+  for (const authors of [['me'], []]) {
+    const p = project({authors, remote: 'https://github.com/org/new-thing.git'});
+    // With no commits the fixture's own file is already untracked, so what matters is that
+    // init adds nothing to what Git can see.
+    const before = p.status();
+    const result = p.init();
+    assert.equal(result.json.local, true, JSON.stringify(authors));
+    assert.match(result.json.localReason, /a remote others can clone/);
+    assert.equal(p.status(), before, 'no team file touched');
+    assert.ok(fs.existsSync(path.join(p.root, '.claude/settings.local.json')));
+    assert.equal(fs.existsSync(path.join(p.root, '.claude/settings.json')), false);
+    assert.equal(fs.existsSync(path.join(p.root, 'AGENTS.md')), false);
+    // The team opts in explicitly, and then the pointer is written.
+    assert.equal(p.init('--shared').json.local, false);
+    assert.match(fs.readFileSync(path.join(p.root, 'AGENTS.md'), 'utf8'), /flowkit:start/);
+  }
 });
 
 test('--shared and --local override the detection', () => {
@@ -172,6 +195,12 @@ test('a lint script that rewrites files is never proposed as a regression; eslin
   p.write('yarn.lock', '');
   p.init();
   const config = JSON.parse(fs.readFileSync(path.join(p.root, 'flowkit.json'), 'utf8'));
-  assert.ok(!config.regress.some(argv => argv.includes('lint') || argv.includes('format')), JSON.stringify(config.regress));
-  assert.deepEqual(config.regress, [['npx', 'eslint', '{src,test}/**/*.ts'], ['yarn', 'test']]);
+  assert.ok(
+    !config.regress.some(argv => argv.includes('lint') || argv.includes('format')),
+    JSON.stringify(config.regress),
+  );
+  assert.deepEqual(config.regress, [
+    ['npx', 'eslint', '{src,test}/**/*.ts'],
+    ['yarn', 'test'],
+  ]);
 });

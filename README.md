@@ -63,11 +63,13 @@ disabled, Claude Code cannot read `AGENTS.md` directly — create a `CLAUDE.md` 
 
 `init` decides three things by itself, and says what it decided:
 
-- **Shared repository?** With more than one author in recent history it installs *local*:
+- **Shared repository?** With more than one author in recent history, or a thin history and
+  a remote others can clone, it installs *local*:
   hidden through `.git/info/exclude`, hook in `.claude/settings.local.json`, `CLAUDE.md`,
   `AGENTS.md` and `.claude/settings.json` untouched — `git status` stays clean and the
-  skills still trigger from their descriptions. One author: installed into the tree for the
-  team to commit. `--local` and `--shared` override it.
+  skills still trigger from their descriptions. One author and no remote — a repository of
+  your own — is installed into the tree. `--local` and `--shared` override it; a team opts
+  into the tree explicitly, because that is what writes files other people pull.
 - **A first `flowkit.json`** from what the project already runs — its typecheck, lint and
   test scripts, or the conventional command for pytest, Go, Cargo, Maven or Gradle —
   check-mode commands only. Review it; an existing file is never rewritten.
