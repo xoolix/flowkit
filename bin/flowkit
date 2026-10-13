@@ -75,6 +75,7 @@ function main(argv) {
     if (report.proposedConfig)
       lines.push(`  flowkit.json proposed — ${report.proposedConfig}; review its regress commands.`);
     if (report.bridged.length) lines.push(`  bridged for the other runtime: ${report.bridged.join(', ')}`);
+    if (report.worktrees) lines.push(`  linked worktrees brought up to date: ${report.worktrees.join(', ')}`);
     if (report.skipped.length)
       lines.push(
         `  project skills kept as they are: ${report.skipped
@@ -138,8 +139,7 @@ function main(argv) {
     );
     // The one moment the agent is certain to be about to work in this repo, on this
     // branch: a repo with no conventions here is worth a line before any code is written.
-    for (const issue of require('../lib/install').guidance(process.cwd()).issues)
-      console.error(`! ${issue}`);
+    for (const issue of require('../lib/install').guidance(process.cwd()).issues) console.error(`! ${issue}`);
     // Said at the start, while it can still shape the work.
     if (started.projectSkills.length)
       console.error(

@@ -95,6 +95,33 @@ test('a file the worktree already has is never replaced by a link', () => {
   assert.equal(fs.readFileSync(path.join(p.worktree, '.claude/skills/flow/SKILL.md'), 'utf8'), '# mine\n');
 });
 
+test('installing in the main checkout brings its linked worktrees up to date', () => {
+  const p = main();
+  p.flowkit(p.worktree, 'init');
+  // The kit gains a skill: in the worktree it has no link yet, because links are made for
+  // what existed when it was linked.
+  const name = '.claude/skills/brand-new';
+  fs.mkdirSync(path.join(p.root, name), {recursive: true});
+  fs.writeFileSync(path.join(p.root, name, 'SKILL.md'), '# new\n');
+  assert.equal(fs.existsSync(path.join(p.worktree, name)), false);
+
+  const result = p.flowkit(p.root, 'init');
+  assert.ok(
+    result.json.worktrees?.some(entry => entry.startsWith(p.worktree)),
+    JSON.stringify(result.json.worktrees),
+  );
+  assert.match(result.stderr, /linked worktrees brought up to date/);
+  assert.equal(fs.readFileSync(path.join(p.worktree, name, 'SKILL.md'), 'utf8'), '# new\n');
+  assert.equal(p.git(p.worktree, 'status', '--short').stdout.trim(), '');
+});
+
+test('a worktree that was never linked is left alone', () => {
+  const p = main();
+  // No init in the worktree: nobody asked for the kit there.
+  assert.equal(p.flowkit(p.root, 'init').json.worktrees, undefined);
+  assert.equal(fs.existsSync(path.join(p.worktree, '.flowkit')), false);
+});
+
 test('a worktree of a project installed into the tree needs nothing: the files are tracked', () => {
   const p = main({local: false});
   // The branch carries the install, so there is nothing to link and init behaves normally.
