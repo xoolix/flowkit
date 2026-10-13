@@ -6,8 +6,11 @@ description: Draft review comments, PR feedback and issue replies that read like
 # Comment writer
 
 > Adapted from [gentle-ai](https://github.com/Gentleman-Programming/gentle-ai)'s `comment-writer`
-> skill (MIT, © Gentleman Programming — see `third-party/gentle-ai.LICENSE` in the kit). The voice rules are theirs; the language convention
-> below is this project's and **overrides** their default.
+> skill, © Gentleman Programming. Carried under the repository's own LICENSE, MIT — see
+> `third-party/gentle-ai.LICENSE` in the kit; the upstream file's frontmatter says
+> Apache-2.0, which disagrees with that LICENSE, so the repository's is the one honoured.
+> The voice rules are theirs; the language convention below is this project's and
+> **overrides** their default.
 
 ## When to use
 
@@ -41,7 +44,8 @@ Three shapes cover most comments:
 - **Asking for a change** — name what you'd change, why it matters, and what "done" looks like.
 - **Approving with a note** — approve clearly, then the one thing worth carrying into the next round.
   Do not bury an approval under caveats.
-- **Asking for a split** — say what the reviewer can't hold, and propose the seam. See `chained-pr`.
+- **Asking for a split** — say what the reviewer can't hold, and propose the seam; the
+  `slicing` skill is how that split gets made.
 
 ## Commands
 
