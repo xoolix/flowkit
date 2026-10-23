@@ -10,17 +10,42 @@ const {NODE_TEST_CONTEXT, ...env} = process.env;
 const dirs = [];
 process.on('exit', () => dirs.forEach(dir => fs.rmSync(dir, {recursive: true, force: true})));
 
+// Each project gets its own home for the runtimes' global instruction files. The suite must
+// never read the developer's: a flowkit pointer in the real ~/.claude/CLAUDE.md would
+// silence the very issues these tests pin, and the failure would only show on his machine.
 function project() {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-guidance-')));
   dirs.push(root);
   spawnSync('git', ['init', '-q'], {cwd: root});
+  const globals = {claude: path.join(root, '.home/claude'), codex: path.join(root, '.home/codex')};
+  const runEnv = {...env, CLAUDE_CONFIG_DIR: globals.claude, CODEX_HOME: globals.codex};
   const write = (name, text) => fs.writeFileSync(path.join(root, name), text);
+  const nameKitGlobally = runtime => {
+    const file = runtime === 'claude' ? 'CLAUDE.md' : 'AGENTS.md';
+    fs.mkdirSync(globals[runtime], {recursive: true});
+    fs.writeFileSync(
+      path.join(globals[runtime], file),
+      '## Building and fixing code\n- If `.flowkit/` exists, follow the `flow` skill and let ' +
+        '`node .flowkit/bin/flowkit verify` decide.\n',
+    );
+  };
   const skills = () => {
-    const result = spawnSync(process.execPath, [cli, 'skills'], {cwd: root, encoding: 'utf8', env});
+    const result = spawnSync(process.execPath, [cli, 'skills'], {cwd: root, encoding: 'utf8', env: runEnv});
     return {...result, json: JSON.parse(result.stdout.trim().split('\n').at(-1))};
   };
-  spawnSync(process.execPath, [cli, 'init', '--shared'], {cwd: root, encoding: 'utf8', env});
-  return {root, write, skills};
+  spawnSync(process.execPath, [cli, 'init', '--shared'], {cwd: root, encoding: 'utf8', env: runEnv});
+  return {root, write, skills, globals, nameKitGlobally};
+}
+
+// The local-install shape: the conventions are the team's, and nothing in the tree names the
+// kit, because a per-developer install is in nobody else's checkout.
+function localShape(p) {
+  const file = path.join(p.root, 'AGENTS.md');
+  fs.writeFileSync(
+    file,
+    fs.readFileSync(file, 'utf8').replace(/<!-- flowkit:start -->[\s\S]*?<!-- flowkit:end -->/, '') +
+      CONVENTIONS,
+  );
 }
 const CONVENTIONS = '\n## Testing\n- vitest, tests in __tests__/\n\n## Git\n- commit when asked\n';
 
@@ -101,4 +126,39 @@ test('an installed kit that no instruction file names is reported as an issue', 
   );
   result = p.skills();
   assert.deepEqual(result.json.guidance.issues, []);
+});
+
+// Where a local install belongs: the pointer in the runtime's own global instructions. The
+// team's repository stays untouched — nothing in it names a kit nobody else has — and the
+// agent still enters the flow in every repository that has one.
+test('the kit named in a runtime global instruction file counts: nothing is asked of the tree', () => {
+  const p = project();
+  localShape(p);
+
+  let g = p.skills().json.guidance;
+  assert.match(g.issues.join('\n'), /flow/i, 'with the pointer nowhere, both runtimes are blind');
+  assert.match(g.issues.join('\n'), /CLAUDE\.md/, 'the issue does not say where it can live');
+
+  p.nameKitGlobally('claude');
+  g = p.skills().json.guidance;
+  assert.equal(g.globals.claude.namesKit, true);
+  assert.equal(g.globals.codex.namesKit, false);
+  const blind = g.issues.filter(issue => /flow/i.test(issue)).join('\n');
+  assert.match(blind, /Codex/, 'Codex reads neither file and is still blind');
+  assert.doesNotMatch(blind, /Claude Code/, 'Claude Code is covered by its global file');
+
+  p.nameKitGlobally('codex');
+  g = p.skills().json.guidance;
+  assert.deepEqual(g.issues, []);
+});
+
+test('a global file that names no kit changes nothing', () => {
+  const p = project();
+  localShape(p);
+  fs.mkdirSync(p.globals.claude, {recursive: true});
+  fs.writeFileSync(path.join(p.globals.claude, 'CLAUDE.md'), '# mío\n- hablame en español\n');
+  const g = p.skills().json.guidance;
+  assert.equal(g.globals.claude.exists, true);
+  assert.equal(g.globals.claude.namesKit, false);
+  assert.match(g.issues.join('\n'), /flow/i);
 });

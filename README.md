@@ -54,6 +54,14 @@ Or `npm link` inside the clone once, then `flowkit init` anywhere.
 | `AGENTS.md` | a six-line managed pointer between `flowkit:start/end` markers (an existing `CLAUDE.md` gets only `@AGENTS.md`) |
 | `flowkit.json` | project defaults — put your regression commands here |
 
+**Keeping the pointer out of a team's repository.** A per-developer install is in nobody
+else's checkout, so naming it in a file the team pulls asks them to follow a kit they do not
+have. The alternative is the instructions each runtime reads in every repository —
+`~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex: a pointer there,
+conditional on `.flowkit/` existing, reaches every repository that has the kit and says
+nothing in the ones that do not. `flowkit skills` looks in both before reporting an install
+that nothing names, and says which of them names it.
+
 `AGENTS.md` is the single source of instructions: Codex reads it, and so does Claude Code
 (v2.1.277+) when the project has no `CLAUDE.md`. If a `CLAUDE.md` already exists, Claude
 Code ignores `AGENTS.md`, so `init` adds a three-line managed block importing it

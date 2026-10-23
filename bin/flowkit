@@ -129,6 +129,14 @@ function main(argv) {
       `  Claude Code reads: ${g.readBy.claude.join(', ') || 'nothing'}`,
       `  Codex reads:       ${g.readBy.codex.join(', ') || 'nothing'}`,
     );
+    // Where a local install is named without the team's tree saying anything about it.
+    const outside = Object.entries(g.globals || {}).filter(([, file]) => file.namesKit);
+    if (outside.length)
+      lines.push(
+        `  the kit is named outside the repo, in ${outside
+          .map(([runtime, file]) => `${file.at} (${runtime === 'claude' ? 'Claude Code' : 'Codex'})`)
+          .join(', ')}`,
+      );
     for (const issue of g.issues) lines.push(`  ! ${issue}`);
     console.error(lines.join('\n'));
     return out(report);
