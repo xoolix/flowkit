@@ -77,3 +77,28 @@ test('a project with no instruction file at all is reported for both runtimes', 
   assert.match(g.issues.join('\n'), /claude/i);
   assert.match(g.issues.join('\n'), /codex/i);
 });
+
+// An install nothing points at is the fuego-rossi case: the kit was there for a week, every
+// skill in place, and no agent ever entered the flow because no instruction file named it.
+test('an installed kit that no instruction file names is reported as an issue', () => {
+  const p = project();
+  fs.appendFileSync(path.join(p.root, 'AGENTS.md'), CONVENTIONS);
+  // A shared install writes the pointer itself; drop it to get the local-install shape.
+  fs.writeFileSync(
+    path.join(p.root, 'AGENTS.md'),
+    fs
+      .readFileSync(path.join(p.root, 'AGENTS.md'), 'utf8')
+      .replace(/<!-- flowkit:start -->[\s\S]*?<!-- flowkit:end -->/, ''),
+  );
+  let result = p.skills();
+  assert.match(result.json.guidance.issues.join('\n'), /flow/i);
+  assert.match(result.stderr, /flow/i);
+
+  // Any wording does: what matters is that something a runtime reads names the kit.
+  fs.appendFileSync(
+    path.join(p.root, 'AGENTS.md'),
+    '\n## Building and fixing code\n- If `.flowkit/` exists, follow the `flow` skill and let `node .flowkit/bin/flowkit verify` decide.\n',
+  );
+  result = p.skills();
+  assert.deepEqual(result.json.guidance.issues, []);
+});
