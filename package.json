@@ -1,6 +1,6 @@
 {
   "name": "flowkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Skills plus a deterministic verify gate for agent-driven coding (Claude Code and Codex).",
   "license": "MIT",
   "bin": {
