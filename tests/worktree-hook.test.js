@@ -29,7 +29,12 @@ function installedRepoWithWorktree() {
     spawnSync(process.execPath, [cli, 'init', '--local'], {cwd: root, encoding: 'utf8', env}).status,
     0,
   );
-  git(root, 'worktree', 'add', '-q', worktree, '-b', 'feature');
+  const noHooks = path.join(root, '.git/no-hooks');
+  fs.mkdirSync(noHooks, {recursive: true});
+  // No hook: this is the worktree the kit has to repair — made by an older install, by a
+  // tool that creates it without a checkout, or in a repository whose hooks Git cannot
+  // reach. The post-checkout hook has its own suite.
+  git(root, '-c', `core.hooksPath=${noHooks}`, 'worktree', 'add', '-q', worktree, '-b', 'feature');
   assert.equal(fs.existsSync(path.join(worktree, '.flowkit')), false, 'the kit is not in the worktree');
   const hookCommand = JSON.parse(
     fs.readFileSync(path.join(root, '.claude/settings.local.json'), 'utf8'),

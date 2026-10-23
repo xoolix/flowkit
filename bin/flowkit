@@ -79,6 +79,8 @@ function main(argv) {
         `  copies an older install left were replaced by links: ${report.relinked.slice(0, 6).join(', ')}` +
           (report.relinked.length > 6 ? ` and ${report.relinked.length - 6} more` : ''),
       );
+    if (report.worktreeHook)
+      lines.push(`  a new worktree gets the kit from Git itself: post-checkout hook ${report.worktreeHook}`);
     if (report.bridged.length) lines.push(`  bridged for the other runtime: ${report.bridged.join(', ')}`);
     if (report.worktrees) lines.push(`  linked worktrees brought up to date: ${report.worktrees.join(', ')}`);
     if (report.skipped.length)

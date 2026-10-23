@@ -52,6 +52,7 @@ Or `npm link` inside the clone once, then `flowkit init` anywhere.
 | `.claude/settings.json` | one `PreToolUse` hook on `Bash`, merged into existing settings |
 | `.codex/hooks.json` | the same hook for Codex, merged into existing hooks — **Codex runs a project hook only after you trust it once: open Codex in the project and run `/hooks`** |
 | `AGENTS.md` | a six-line managed pointer between `flowkit:start/end` markers (an existing `CLAUDE.md` gets only `@AGENTS.md`) |
+| `.git/hooks/post-checkout` | installs the kit in a worktree the moment Git creates one; per clone, never shared |
 | `flowkit.json` | project defaults — put your regression commands here |
 
 **Keeping the pointer out of a team's repository.** A per-developer install is in nobody
@@ -88,15 +89,24 @@ disabled, Claude Code cannot read `AGENTS.md` directly — create a `CLAUDE.md` 
 Re-running `init` upgrades files it installed and never overwrites a file you edited
 (it lists them under `kept`). Commit what it installs so the team and CI share it.
 
-**Worktrees.** A local install is invisible to Git, so a new worktree checks out the branch
-and gets no kit at all: one `init` there links it to the main checkout — the runtime,
-`flowkit.json`, every skill, the agent, the hooks — so later upgrades reach it with no
-second step, while its runs and evidence stay under its own git dir. An `init` in the main
-checkout re-links the worktrees that already point at it, and adopts one that still holds a
-copy from an older install: a copy whose files are untouched since the kit wrote them, or
-already identical to the install's, is replaced by the link (`relinked`). What the worktree
-owns — a path Git tracks, or a copy you edited — is never replaced, only listed under
-`kept`.
+**Worktrees.** A local install is invisible to Git, so a new worktree would check out the
+branch and get no kit at all. `init` therefore leaves a `post-checkout` hook in the clone's
+own `.git/hooks`, and Git runs it in every worktree it creates: the worktree is linked to
+the main checkout — the runtime, `flowkit.json`, every skill, the agent, the hooks — before
+anyone opens it. In Git, not in a runtime's session hook, because the worktree may be
+created by the other runtime, by an IDE or by `git` on a terminal. Later upgrades reach it
+through the links, with no second step, while its runs and evidence stay under its own git
+dir.
+
+Two cases the hook cannot cover, and what happens then: a repository that moved its hooks
+(`core.hooksPath`, as husky does) shares that directory with the team, so `init` reports the
+gap instead of writing there; and a tool that creates the worktree with `--no-checkout`
+never fires it. For both, one `init` in the worktree does the same job, and an `init` in the
+main checkout re-links the worktrees that already point at it and adopts one that still
+holds a copy from an older install: a copy whose files are untouched since the kit wrote
+them, or already identical to the install's, is replaced by the link (`relinked`). What the
+worktree owns — a path Git tracks, or a copy you edited — is never replaced, only listed
+under `kept`.
 
 Then set the project defaults once:
 

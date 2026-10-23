@@ -41,7 +41,12 @@ function main({local = true} = {}) {
     git(root, 'commit', '-qm', 'flowkit');
   }
   const worktree = path.join(base, 'wt');
-  git(root, 'worktree', 'add', '-q', '-b', 'feat/x', worktree);
+  const noHooks = path.join(base, 'no-hooks');
+  fs.mkdirSync(noHooks, {recursive: true});
+  // No hook: this is the worktree the kit has to repair — made by an older install, by a
+  // tool that creates it without a checkout, or in a repository whose hooks Git cannot
+  // reach. The post-checkout hook has its own suite.
+  git(root, '-c', `core.hooksPath=${noHooks}`, 'worktree', 'add', '-q', '-b', 'feat/x', worktree);
   return {root, worktree, flowkit, git};
 }
 
