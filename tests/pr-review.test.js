@@ -22,6 +22,20 @@ test('it reviews along three separate axes and never reranks across them', () =>
   assert.match(text, /(do not|don't|never)\s+(merge|rerank)/i);
 });
 
+test('the Standards axis is given what the repo documents, not only the smell baseline', () => {
+  const text = read('skills/pr-review/SKILL.md');
+  // code-review's Standards brief takes a standards-source list its own step 3 builds; this
+  // skill has to build one too, or the axis reviews against Fowler alone.
+  assert.match(text, /AGENTS\.md/);
+  assert.match(text, /standards-source list/);
+});
+
+test('a sub-agent is told not to fan out into more review agents', () => {
+  const text = read('skills/pr-review/SKILL.md');
+  assert.match(text, /do not spawn further agents/i);
+  assert.match(text, /do not invoke a review skill/i);
+});
+
 test('without a spec, the PR description is the spec; findings end as draft comments', () => {
   const text = read('skills/pr-review/SKILL.md');
   assert.match(text, /PR description|pull request description/i);

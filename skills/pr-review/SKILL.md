@@ -35,13 +35,32 @@ PR description is the spec**: its stated intent, acceptance notes and screenshot
 what the Spec axis checks against. Say so in the report. An empty description is itself a
 finding for the Spec axis ("nothing states what this should do").
 
-## 3. Three sub-agents in parallel
+## 3. Find the standards
 
-Spawn all three in one message; each receives the diff command, the commit list and only
-its own brief. They start with none of your context.
+`code-review` step 4's Standards brief takes a list of standards sources that its step 3
+builds. This skill has to build it too: without it the axis reviews against Fowler's smells
+alone and never sees what the team actually wrote down — which, in a repo that keeps its
+conventions in `AGENTS.md` or `.claude/rules/`, is the whole standard.
 
-- **Standards** and **Spec**: exactly the briefs `code-review` step 4 defines, with the
-  smell baseline pasted in full for Standards and the spec (or PR description) for Spec.
+Search for every file that says how code should be written here: `AGENTS.md`, `CLAUDE.md`,
+`.claude/rules/*`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, and whatever a repo keeps
+beside them. Two rules from `code-review` step 3 bind the axis: **the repo overrides** the
+smell baseline wherever the two disagree, and a baseline smell is always a judgement call,
+never a hard violation.
+
+## 4. Three sub-agents in parallel
+
+Spawn all three in one message, in the foreground; each receives the diff command, the
+commit list and only its own brief. They start with none of your context.
+
+End every brief with: "You are the sub-agent for one axis. Report your findings and stop:
+do not spawn further agents, and do not invoke a review skill." A sub-agent told to review
+a diff will otherwise load a review skill and fan out again — an open bug upstream, and
+these briefs are ours to close it in.
+
+- **Standards** and **Spec**: exactly the briefs `code-review` step 4 defines — for
+  Standards, the standards-source list from step 3 **and** the smell baseline pasted in
+  full; for Spec, the spec (or PR description).
 - **Lean**: paste the `lean-code` skill in full, then: "For every unit the diff *adds* — a
   file, module, class, function, parameter, option, dependency, abstraction — walk the
   ladder and report only where a lower rung already solves it: name the existing helper,
@@ -51,14 +70,14 @@ its own brief. They start with none of your context.
   'could be simpler' without a named alternative, and never flag what the skill lists under
   'what lean never removes'. Under 400 words."
 
-## 4. Report, three headings, no reranking
+## 5. Report, three headings, no reranking
 
 Present `## Standards`, `## Spec`, `## Lean`, each verbatim or lightly cleaned. Do not
 merge or rerank findings across axes: a change can pass two and fail one, and that is the
 information. End with one line per axis — count and worst finding — and say which spec
 the Spec axis used.
 
-## 5. Draft the comments
+## 6. Draft the comments
 
 Turn the findings worth a human's attention into review comments with the
 `comment-writer` skill: one per finding, anchored to a file and line, written to the
