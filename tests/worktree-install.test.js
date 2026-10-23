@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const {spawnSync} = require('child_process');
 
 const cli = path.resolve(__dirname, '../bin/flowkit');
@@ -42,6 +43,26 @@ function main({local = true} = {}) {
   const worktree = path.join(base, 'wt');
   git(root, 'worktree', 'add', '-q', '-b', 'feat/x', worktree);
   return {root, worktree, flowkit, git};
+}
+
+// What an older init left in a worktree: real directories instead of links, carrying the
+// manifest that install wrote. `edited` is the other case — a file the worktree's own
+// author changed, which the manifest does not account for.
+function staleCopy(p, {edited = false} = {}) {
+  for (const unit of ['.flowkit', 'flowkit.json', '.claude/skills/flow', '.agents/skills/flow'])
+    fs.cpSync(path.join(p.root, unit), path.join(p.worktree, unit), {recursive: true, dereference: true});
+  const manifestFile = path.join(p.worktree, '.flowkit/install.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const skill = path.join(p.worktree, '.claude/skills/flow/SKILL.md');
+  fs.writeFileSync(skill, '# flow, as it was two versions ago\n');
+  if (!edited) {
+    manifest.files['.claude/skills/flow/SKILL.md'] = crypto
+      .createHash('sha256')
+      .update(fs.readFileSync(skill))
+      .digest('hex');
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+  }
+  return skill;
 }
 
 test('a worktree of a locally installed project links to it instead of installing again', () => {
@@ -128,4 +149,60 @@ test('a worktree of a project installed into the tree needs nothing: the files a
   assert.ok(fs.existsSync(path.join(p.worktree, '.claude/skills/flow/SKILL.md')));
   const result = p.flowkit(p.worktree, 'init');
   assert.equal(result.json.linkedTo, undefined);
+  // Tracked files arrive with the branch: they are the worktree's own, and no link of ours
+  // ever replaces them — the kit is upgraded in place, as in any other checkout.
+  for (const unit of ['.flowkit', '.claude/skills/flow'])
+    assert.ok(!fs.lstatSync(path.join(p.worktree, unit)).isSymbolicLink(), `${unit} stays a real path`);
+});
+
+test('a worktree that kept a copy of the kit is adopted: links replace it', () => {
+  const p = main();
+  const stale = staleCopy(p);
+  const result = p.flowkit(p.worktree, 'init');
+
+  assert.equal(result.json.linkedTo, p.root);
+  for (const unit of ['.flowkit', 'flowkit.json', '.claude/skills/flow', '.agents/skills/flow'])
+    assert.ok(fs.lstatSync(path.join(p.worktree, unit)).isSymbolicLink(), `${unit} is a link now`);
+  // Replacing the copy is the upgrade: the worktree reads what the install has today.
+  assert.equal(
+    fs.readFileSync(stale, 'utf8'),
+    fs.readFileSync(path.join(p.root, '.claude/skills/flow/SKILL.md'), 'utf8'),
+  );
+  assert.ok(result.json.relinked.includes('.claude/skills/flow'), JSON.stringify(result.json.relinked));
+  assert.match(result.stderr, /replaced|adopted|relinked/i);
+  assert.equal(p.git(p.worktree, 'status', '--short').stdout.trim(), '');
+});
+
+test('a copy the worktree edited is kept, and init names it', () => {
+  const p = main();
+  const mine = staleCopy(p, {edited: true});
+  const result = p.flowkit(p.worktree, 'init');
+
+  assert.ok(result.json.kept.includes('.claude/skills/flow'), JSON.stringify(result.json.kept));
+  assert.equal(fs.readFileSync(mine, 'utf8'), '# flow, as it was two versions ago\n');
+  assert.ok(!fs.lstatSync(path.join(p.worktree, '.claude/skills/flow')).isSymbolicLink());
+  assert.match(result.stderr, /\.claude\/skills\/flow/);
+  // The rest of the copy was the kit's own, so it is still adopted.
+  assert.ok(fs.lstatSync(path.join(p.worktree, '.flowkit')).isSymbolicLink());
+});
+
+test('init in a worktree that is already linked reports nothing to do', () => {
+  const p = main();
+  p.flowkit(p.worktree, 'init');
+  const again = p.flowkit(p.worktree, 'init');
+  assert.deepEqual(again.json.kept, [], 'a link of ours is not a file the worktree owns');
+  assert.deepEqual(again.json.changed, []);
+  assert.deepEqual(again.json.warnings, []);
+});
+
+test('installing in the main checkout adopts a worktree that kept a copy', () => {
+  const p = main();
+  staleCopy(p);
+  const result = p.flowkit(p.root, 'init');
+  assert.ok(
+    result.json.worktrees?.some(entry => entry.startsWith(p.worktree)),
+    JSON.stringify(result.json.worktrees),
+  );
+  assert.ok(fs.lstatSync(path.join(p.worktree, '.flowkit')).isSymbolicLink());
+  assert.equal(p.git(p.worktree, 'status', '--short').stdout.trim(), '');
 });

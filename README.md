@@ -80,6 +80,16 @@ disabled, Claude Code cannot read `AGENTS.md` directly — create a `CLAUDE.md` 
 Re-running `init` upgrades files it installed and never overwrites a file you edited
 (it lists them under `kept`). Commit what it installs so the team and CI share it.
 
+**Worktrees.** A local install is invisible to Git, so a new worktree checks out the branch
+and gets no kit at all: one `init` there links it to the main checkout — the runtime,
+`flowkit.json`, every skill, the agent, the hooks — so later upgrades reach it with no
+second step, while its runs and evidence stay under its own git dir. An `init` in the main
+checkout re-links the worktrees that already point at it, and adopts one that still holds a
+copy from an older install: a copy whose files are untouched since the kit wrote them, or
+already identical to the install's, is replaced by the link (`relinked`). What the worktree
+owns — a path Git tracks, or a copy you edited — is never replaced, only listed under
+`kept`.
+
 Then set the project defaults once:
 
 ```json
