@@ -20,7 +20,11 @@ const finding = {
 // Real project, real Git, real flowkit. Only the other model is faked, at the
 // executable boundary, in a tools directory outside the project so it is not part of
 // the candidate.
-function project({reviewer = {findings: [finding]}, policy} = {}) {
+function project({
+  reviewer = {findings: [finding]},
+  policy,
+  recorded = {contract: 'work/fix/feature.md'},
+} = {}) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-review-')));
   dirs.push(base);
   const root = path.join(base, 'repo'),
@@ -50,8 +54,7 @@ else{console.log(JSON.stringify({type:'system'}));console.log(JSON.stringify({ty
   }
   // The markers of the session running these tests would decide who reviews; these cases
   // are about the other inputs, so they are stripped.
-  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, ...inherited} =
-    process.env;
+  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, ...inherited} = process.env;
   const env = {...inherited, PATH: tools + path.delimiter + process.env.PATH, FAKE_REVIEWER_LOG: log};
   const flowkit = (...args) => {
     const result = spawnSync(process.execPath, [cli, ...args], {cwd: root, encoding: 'utf8', env});
@@ -67,7 +70,7 @@ else{console.log(JSON.stringify({type:'system'}));console.log(JSON.stringify({ty
     JSON.stringify({
       tests: ['sum.test.js'],
       testCmd: [process.execPath, 'sum.test.js'],
-      contract: 'work/fix/feature.md',
+      ...recorded,
     }),
   );
   const change = () => {
@@ -123,6 +126,23 @@ test('the other runtime reviews the verified diff read-only and its findings are
   assert.deepEqual(stored.findings, [finding]);
   assert.equal(p.flowkit('status').json.review.findings, 1);
   assert.equal(p.flowkit('status').json.review.current, true);
+});
+
+// Size S records its contract as text in the run config: there is no document to point at.
+// That is also the case where the contract is nearly all there is to review against — one
+// behaviour and its Unchanged lines — so sending none leaves the reviewer inferring the
+// intent from the very diff it is checking.
+test('a contract recorded as text reaches the reviewer, like one recorded as a file', () => {
+  const contractText = 'B1: sum adds its operands.\nUnchanged: sum(0, 0) is 0.';
+  const p = project({recorded: {contractText}});
+  p.change();
+  assert.equal(p.flowkit('verify').status, 0);
+
+  assert.equal(p.flowkit('review', '--by', 'codex').status, 0);
+
+  const [call] = p.calls();
+  assert.ok(call.prompt.includes(contractText), call.prompt.split('\n').slice(0, 3).join('\n'));
+  assert.doesNotMatch(call.prompt, /none was recorded/);
 });
 
 test('claude as the reviewer is limited to read tools and its structured output is parsed', () => {
