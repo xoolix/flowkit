@@ -101,6 +101,38 @@ test('a worktree of a locally installed project links to it instead of installin
   assert.equal(p.git(p.worktree, 'status', '--short').stdout.trim(), '');
 });
 
+// The exclude file a local install writes is shared with every worktree, so whatever a
+// link hides there is hidden in the main checkout too. Only the kit's own paths may go in
+// it: a skill the project owns is the author's to commit, and a `git status` that stops
+// listing it is a signal that disappeared without anyone deciding to remove it.
+test("linking a worktree leaves the project's own untracked files visible in the main checkout", () => {
+  const p = main();
+  // Where a project keeps its own skills: one of them committed, so the directory is the
+  // team's and Git reports what is in it file by file.
+  fs.mkdirSync(path.join(p.root, '.agents/skills/theirs'), {recursive: true});
+  fs.writeFileSync(path.join(p.root, '.agents/skills/theirs/SKILL.md'), '# theirs\n');
+  p.git(p.root, 'add', '.agents');
+  p.git(p.root, 'commit', '-qm', 'the project keeps a skill');
+
+  const mine = '.agents/skills/house-style';
+  fs.mkdirSync(path.join(p.root, mine), {recursive: true});
+  fs.writeFileSync(path.join(p.root, mine, 'SKILL.md'), '# the house style\n');
+  const before = p.git(p.root, 'status', '--porcelain').stdout;
+  assert.match(before, /house-style/, 'the fixture is wrong: the skill was already invisible');
+
+  p.flowkit(p.worktree, 'init');
+
+  assert.equal(
+    p.git(p.root, 'status', '--porcelain').stdout,
+    before,
+    'linking the worktree changed what Git reports in the main checkout',
+  );
+  // The worktree still gets the skill — and reports it as untracked, which is what the
+  // main checkout reports too, because it is the project's file in both places.
+  assert.ok(fs.existsSync(path.join(p.worktree, mine, 'SKILL.md')), 'the worktree lost the skill');
+  assert.match(p.git(p.worktree, 'status', '--porcelain', '-uall').stdout, /house-style/);
+});
+
 test('the evidence of a worktree run stays in that worktree', () => {
   const p = main();
   p.flowkit(p.worktree, 'init');
@@ -138,7 +170,13 @@ test('installing in the main checkout brings its linked worktrees up to date', (
   );
   assert.match(result.stderr, /linked worktrees brought up to date/);
   assert.equal(fs.readFileSync(path.join(p.worktree, name, 'SKILL.md'), 'utf8'), '# new\n');
-  assert.equal(p.git(p.worktree, 'status', '--short').stdout.trim(), '');
+  // The fixture wrote that skill, so it is the project's and nothing hides it — here or in
+  // the main checkout, which reports it as untracked as well. Everything the kit linked
+  // stays hidden, so those two paths are all Git has to say.
+  assert.deepEqual(p.git(p.worktree, 'status', '--porcelain', '-uall').stdout.trim().split('\n').sort(), [
+    '?? .agents/skills/brand-new',
+    '?? .claude/skills/brand-new',
+  ]);
 });
 
 test('a worktree that was never linked is left alone', () => {
