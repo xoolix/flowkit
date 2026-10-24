@@ -44,7 +44,10 @@ test('init installs skills for both runtimes, the reviewer agent, the runtime an
 
   const settings = JSON.parse(p.read('.claude/settings.json'));
   const hook = settings.hooks.PreToolUse.find(entry => entry.matcher === 'Bash');
-  assert.match(hook.hooks[0].command, /git rev-parse --path-format=absolute --git-common-dir[\s\S]*hook pre-bash/);
+  assert.match(
+    hook.hooks[0].command,
+    /git rev-parse --path-format=absolute --git-common-dir[\s\S]*hook pre-bash/,
+  );
   assert.deepEqual(JSON.parse(p.read('flowkit.json')), {regress: []});
   assert.match(p.read('AGENTS.md'), /flowkit:start[\s\S]*flow[\s\S]*flowkit:end/);
   // Claude Code reads AGENTS.md on its own when no CLAUDE.md exists: do not create one.
@@ -100,6 +103,26 @@ test('init is idempotent and keeps what the project already had', () => {
   assert.equal(settings.hooks.PreToolUse.length, 2);
   assert.match(first.agents, /^# Ours\n\nKeep this\.\n/);
   assert.deepEqual(JSON.parse(p.read('flowkit.json')), {regress: [['npm', 'test']]});
+});
+
+// The copy under .flowkit/ carries the runtime but not the skills it installed, so a plan
+// made from it names no skill at all. Rewriting the manifest from that plan leaves every
+// installed skill unrecorded: from then on the kit reads them as the project's, never
+// upgrades them again, and — a worktree hides only what the manifest claims — stops hiding
+// them from Git. The worktree hook runs this same copy to link a new worktree, which is
+// why that path has to keep working.
+test('init run from the installed copy refuses instead of forgetting the skills it installed', () => {
+  const p = project();
+  assert.equal(p.init().status, 0);
+  const before = p.read('.flowkit/install.json');
+  assert.match(before, /skills\/flow\/SKILL\.md/);
+
+  const result = p.installed('init');
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /kit checkout/);
+  assert.equal(p.read('.flowkit/install.json'), before);
+  assert.ok(fs.existsSync(path.join(p.root, '.claude/skills/flow/SKILL.md')));
 });
 
 test('a skill the project edited is left alone and reported; untouched ones are upgraded', () => {
