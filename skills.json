@@ -134,6 +134,14 @@
       "version": "1.3.1+49dd158",
       "license": "third-party/mattpocock-skills.LICENSE",
       "when": "Writing or changing a document an agent consumes: a skill, AGENTS.md, a doc reached by a pointer — context pointers, the two loads, the information hierarchy, completion criteria."
+    },
+    {
+      "name": "security-audit",
+      "role": "on-demand",
+      "origin": "cloudflare/security-audit-skill",
+      "version": "main@c1c8a8c14710",
+      "license": "third-party/cloudflare-security-audit-skill.LICENSE",
+      "when": "A verified diff crosses a trust boundary or touches criticalPaths: a read-only security review of the diff in guidance mode. The full six-phase audit only when the user asks for one."
     }
   ]
 }

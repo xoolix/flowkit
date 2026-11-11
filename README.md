@@ -168,7 +168,7 @@ alone), `project` (the project already had a skill of that name; never touched) 
 |---|---|
 | entry | `flow` (+ `sizing`, `briefs`, `verify` references) — this kit |
 | core | `tdd`, `diagnosing-bugs`, `pr` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
-| on demand | `slicing` — this kit, adapted from `to-tickets` · `pr-review` — this kit: Standards + Spec from `code-review` plus a Lean axis, for colleagues' PRs · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `codebase-design`, `code-review`, `grilling`, `retro`, `research`, `writing-for-agents` — vendored |
+| on demand | `slicing` — this kit, adapted from `to-tickets` · `pr-review` — this kit: Standards + Spec from `code-review` plus a Lean axis, for colleagues' PRs · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `security-audit` — vendored from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT), loaded in guidance mode when a diff crosses a trust boundary · `codebase-design`, `code-review`, `grilling`, `retro`, `research`, `writing-for-agents` — vendored |
 
 `flowkit skills` also reports **the instruction files**: which of `AGENTS.md`, `CLAUDE.md`,
 `.claude/CLAUDE.md` and `.claude/rules/` exist, which runtime reads each — Claude Code reads

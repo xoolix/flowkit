@@ -130,6 +130,17 @@ thing that means verified.
 - `tests: []` is legitimate for refactors and config work. Say plainly that nothing
   proved red-before-green.
 
+### Security review — when the diff crosses a trust boundary
+
+When the verified diff crosses a trust boundary — authentication or authorization, input
+parsed from outside, one tenant's or patient's data reachable by another, secrets, IAM or
+infrastructure-as-code, an LLM fed untrusted text or given tools — or touches `criticalPaths`,
+load the `security-audit` skill in guidance mode and review the diff with the attack classes
+for those boundaries. The review reads source only, as the skill requires. Each confirmed or
+needs-validation finding is a claim to reproduce with a failing test, exactly like a
+cross-review finding below; the reproduction is your own test through `flowkit verify`. The
+full audit, all six phases, is the user's call: offer it for a project, never start it in a run.
+
 ### Cross-review — another model reads the verified diff
 
 For M and L work, or anything touching auth, data integrity, concurrency or a public
