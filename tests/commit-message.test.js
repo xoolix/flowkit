@@ -94,7 +94,7 @@ test('a cross-review is named with its reviewer, its findings, and whether it wa
   assert.match(result.stdout, /adversarial/i);
   assert.match(result.stdout, /fallback/i);
   assert.match(result.stdout, /0 findings|no findings/i);
-  assert.match(result.stdout, /^Reviewed-by-Model: claude \(adversarial, fallback\)$/m);
+  assert.match(result.stdout, /^Reviewed-by-Model: claude\/default \(adversarial, fallback, effort high\)$/m);
 });
 
 test('there is no block for work that is not verified as it stands', () => {

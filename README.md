@@ -28,7 +28,10 @@ and attack every claim — and the record says it is a fallback, not a cross-mod
 A reviewer that *answered* is never replaced: a malformed answer fails. The loop
 converges by rule, not by taste: another round is warranted only while high or medium
 findings remain, a finding that comes back unchanged is flagged as not fixed, and
-`reviewRounds` caps the rounds. Project policy (`review: "required"`,
+`reviewRounds` caps the rounds. `reviewModel` and `reviewEffort` pin what each reviewer runs
+on, and the record and the commit trailer say what was asked for — a review on a CLI default
+is recorded as one. Adversarial and critical-path reviews never run below effort `high`.
+Project policy (`review: "required"`,
 `criticalPaths`) can make that review mandatory.
 
 A hook blocks `git commit` inside agent sessions — Claude Code and Codex alike, they

@@ -32,6 +32,8 @@ piece of work and overrides defaults key by key.
 | `projectSkills` | The project's own skills routed to paths: `[{"use": "react-rules", "when": ["ui/", "*.tsx"]}]`. Printed when a run starts; `verify` names the ones that cover the changed files. Informational — it cannot know whether a skill was read — but it puts the right name in front of the agent at the right moment. Usually a project default. |
 | `reviewRounds` | Cap on review rounds per run. Past it, `review` still records the round but tells the author to stop and escalate. Project policy; no default. |
 | `reviewTimeoutMs` | Default 10 minutes. The transcript is kept even when the reviewer is killed. |
+| `reviewModel` | The model each reviewer runs on, keyed by runtime: `{"claude": "opus", "codex": "gpt-5.5"}` — a name for one CLI means nothing to the other. Unset leaves it to the CLI's default, and the record says so. |
+| `reviewEffort` | The effort each reviewer runs at, keyed the same way: `{"claude": "high", "codex": "medium"}`. An adversarial review (including a fallback or same-family one) or a change touching `criticalPaths` runs at `high` at least: unset or lower is raised, `xhigh`/`max` stay. |
 
 RED is established causally: the tests must fail on the baseline **and** pass on the
 candidate when both are materialized the same way outside the project. If that control
@@ -56,7 +58,8 @@ generated output in ignored directories.
   they were made about.
 - `flowkit commit-message` — the block to append to a commit message: the contract as
   recorded, what was executed, the review, and the trailers `Flowkit-Run`, `Verified-Tree`
-  and `Reviewed-by-Model`. Only for a candidate that is verified as it stands.
+  and `Reviewed-by-Model` (`claude/opus (adversarial, effort high)`, `claude/default (…)` when the
+  model was not pinned). Only for a candidate that is verified as it stands.
 - `flowkit skills` — what the kit ships and the state of each skill in this project.
 - `flowkit status` — attempts so far, time spent verifying, whether the last verdict still
   matches the working tree.
