@@ -58,7 +58,10 @@ function main(argv) {
   const out = value => {
     if (!process.stdout.isTTY || rest.includes('--json')) console.log(JSON.stringify(value));
   };
-  if (!action || ['help', '--help', '-h'].includes(action)) return console.log(USAGE);
+  // Asked anywhere on the line, help is all a command does: `review --help` must not launch
+  // a review round, nor `init --help` install the kit. No argument value starts with a dash.
+  const helpFlag = arg => arg === '--help' || arg === '-h';
+  if (!action || action === 'help' || [action, ...rest].some(helpFlag)) return console.log(USAGE);
   if (action === 'init') {
     const report = require('../lib/install').install(
       rest.find(arg => !arg.startsWith('--')) || process.cwd(),
