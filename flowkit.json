@@ -2,5 +2,7 @@
   "regress": [["npm", "test"]],
   "reviewer": "codex",
   "reviewerFallback": "claude",
-  "reviewRounds": 3
+  "reviewRounds": 3,
+  "reviewModel": {"codex": "gpt-6-astra", "claude": "opus"},
+  "reviewEffort": {"codex": "high", "claude": "medium"}
 }
