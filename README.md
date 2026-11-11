@@ -52,6 +52,7 @@ Or `npm link` inside the clone once, then `flowkit init` anywhere.
 | `.flowkit/` | the runtime (`bin/`, `lib/`), third-party licenses, install manifest |
 | `.claude/skills/*`, `.agents/skills/*` | the skills, for Claude Code and Codex |
 | `.claude/agents/flow-reviewer.md` | fresh-eyes reviewer used by the review brief |
+| `.claude/agents/flow-explorer.md` | read-only wide search on a small model, used by the Explore brief |
 | `.claude/settings.json` | one `PreToolUse` hook on `Bash`, merged into existing settings |
 | `.codex/hooks.json` | the same hook for Codex, merged into existing hooks — **Codex runs a project hook only after you trust it once: open Codex in the project and run `/hooks`** |
 | `AGENTS.md` | a six-line managed pointer between `flowkit:start/end` markers (an existing `CLAUDE.md` gets only `@AGENTS.md`) |

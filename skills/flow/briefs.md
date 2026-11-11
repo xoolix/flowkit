@@ -21,9 +21,11 @@ specific question instead of guessing or exploring widely.`
 
 ## Explore — a wide search that would flood your context
 
-Use when answering means sweeping many files and you only need the conclusion. Ask for
-conclusions with `file:line` anchors, never file dumps. Launch several in one message when
-the questions are independent.
+Use when answering means sweeping many files and you only need the conclusion. Send it to
+the `flow-explorer` agent: read-only, on a small fast model, because you read every anchor it
+returns before acting on it and a wrong one is cheap to catch. Ask for conclusions with
+`file:line` anchors, never file dumps. Launch several in one message when the questions are
+independent.
 
 ```
 RETURN: at most 300 words. For each finding: path:line, one sentence. Then "Not found:" for
@@ -62,6 +64,10 @@ parallel, one subagent per finding, each in its own worktree. Reproducing them o
 another in this session is what makes a round take an hour and fills your context with
 test output; the findings are independent claims and can be tried at the same time. A
 single finding you reproduce yourself.
+
+It runs on the session's model, never a cheaper one. A reproducer that gives up too early
+returns `CANNOT`, and a `CANNOT` is how a real finding gets dismissed: nothing after it
+would catch the mistake.
 
 The subagent does not fix anything and does not judge the finding: it either produces a
 test that fails on the current code for the scenario described, or reports that it could

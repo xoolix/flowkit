@@ -118,6 +118,15 @@ thing that means verified.
 - `?` on the red step means the baseline failed to *load* rather than failing an
   assertion. That is fine only when the change introduces the missing module; otherwise
   your test does not exercise the behaviour yet.
+- When `verify` fails twice on the same cause — even when `diagnosing-bugs` found the cause
+  and only the fix keeps failing — escalate in this order, cheapest lever first, never a
+  third attempt at the same fix:
+  1. Check that the test exercises the behaviour: a check that can say yes or no for the
+     right reason is worth more than a stronger model guessing.
+  2. Ask the user to raise the effort one level — `/effort high` in Claude Code, or
+     `model_reasoning_effort` in Codex. You cannot raise your own.
+  3. Still failing: say a bigger model is warranted, with what was tried and what each
+     attempt showed.
 - `tests: []` is legitimate for refactors and config work. Say plainly that nothing
   proved red-before-green.
 
