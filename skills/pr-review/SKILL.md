@@ -1,31 +1,42 @@
 ---
 name: pr-review
-description: Review someone else's pull request or branch along three separate axes — Standards, Spec and Lean (over-engineering) — and leave draft comments ready to post. Use when the user asks to review a PR, a colleague's branch, or "what do you think of #123".
+description: Review someone else's pull request or branch for what breaks — Correctness, and Security when it crosses a trust boundary — and for Standards, Spec and Lean, each a separate axis; defects are tried as failing tests before they become draft comments. Use when the user asks to review a PR, a colleague's branch, or "what do you think of #123".
 argument-hint: "<PR number | branch | ref> [base]"
 disable-model-invocation: true
 ---
 
 # PR review
 
-A review for work you did not write: three readings of the same diff, kept apart so none
-masks the others, then comments a teammate would be glad to receive.
+A review for work you did not write. Its first job is to find what breaks before it
+merges; the rest is how the change reads. Each axis is a separate reading of the same
+diff, so none masks the others, and the result is comments a teammate would be glad to
+receive.
 
+- **Correctness** — what input, state or sequence makes this change wrong? Always runs.
+- **Security** — what can an attacker reach through it? Runs when the diff crosses a trust
+  boundary, with the `security-audit` skill.
 - **Standards** — does the code follow this repo's documented conventions and avoid the
   Fowler smells? From the `code-review` skill.
 - **Spec** — does it do what was asked, no less and no more? From `code-review`.
 - **Lean** — does it build only what the change needs? The `lean-code` ladder, applied to
   every unit the diff adds.
 
-## 1. Pin the diff
+## 1. Pin the diff, in a worktree of its own
 
-Resolve what the user gave:
+Every axis reads the code around the diff, not only the diff, and a reproduction writes
+files: work in a throwaway worktree, so the user's own checkout and its uncommitted work
+stay untouched. `git worktree add --detach "$(mktemp -d)/pr-<n>"`, then, inside it:
 
-- A PR number or URL → `gh pr view <n> --json title,body,baseRefName,headRefName,author,url`
-  then `gh pr checkout <n>` (or `gh pr diff <n>` when you must not switch branches).
-- A branch or ref → the base is the second argument, else the repository's default branch.
+- A PR number or URL → `gh pr checkout <n> --detach` — gh fetches the head from the PR's
+  own repository, which need not be `origin` (a personal fork often is). Then
+  `gh pr view <n> --json title,body,baseRefName,baseRefOid,author,isCrossRepository`; the
+  fixed point is `baseRefOid`, fetched with `git fetch <the PR's base remote> <baseRefOid>`
+  when it is not already present.
+- A branch or ref → check it out detached; the base is the second argument, else the
+  repository's default branch, and the fixed point is `git merge-base <base> HEAD`.
 
-Fixed point = merge-base with the base (`git merge-base <base> HEAD`). Confirm it resolves
-and `git diff <fixed-point>...HEAD` is not empty before spawning anything.
+Confirm the fixed point resolves and `git diff <fixed-point>...HEAD` is not empty before
+spawning anything.
 
 ## 2. Find the spec, or stand one in
 
@@ -35,7 +46,7 @@ PR description is the spec**: its stated intent, acceptance notes and screenshot
 what the Spec axis checks against. Say so in the report. An empty description is itself a
 finding for the Spec axis ("nothing states what this should do").
 
-## 3. Find the standards
+## 3. Find the standards and the trust boundaries
 
 `code-review` step 4's Standards brief takes a list of standards sources that its step 3
 builds. This skill has to build it too: without it the axis reviews against Fowler's smells
@@ -48,16 +59,47 @@ beside them. Two rules from `code-review` step 3 bind the axis: **the repo overr
 smell baseline wherever the two disagree, and a baseline smell is always a judgement call,
 never a hard violation.
 
-## 4. Three sub-agents in parallel
+Then read the diff for the trust boundaries it crosses: authentication or authorization,
+input parsed from outside, one tenant's or user's data reachable by another, secrets, IAM
+or infrastructure-as-code, an LLM fed untrusted text or given tools — and any path in the
+`criticalPaths` of the user's checkout, read from its `flowkit.json` rather than the
+worktree's: a local install keeps that file out of Git, so the worktree may have none.
+Name each one; that list decides the Security axis.
 
-Spawn all three in one message, in the foreground; each receives the diff command, the
-commit list and only its own brief. They start with none of your context.
+## 4. Four or five sub-agents in parallel
+
+Spawn them all in one message, in the foreground, on the session's model; each receives
+the worktree path, the diff command, the commit list and only its own brief. They start
+with none of your context.
 
 End every brief with: "You are the sub-agent for one axis. Report your findings and stop:
-do not spawn further agents, and do not invoke a review skill." A sub-agent told to review
-a diff will otherwise load a review skill and fan out again — an open bug upstream, and
-these briefs are ours to close it in.
+do not spawn further agents, and do not invoke a review skill." The Security brief alone
+names its exception, `security-audit`. A sub-agent told to review a diff will otherwise
+load a review skill and fan out again — an open bug upstream, and these briefs are ours to
+close it in.
 
+- **Correctness** — always, on the session's model: a miss here is a defect that merges,
+  and nothing after this review would catch it. Give it the PR description, then: "Attack
+  this change. For every behaviour it adds or alters, find the input, state or sequence
+  that makes it wrong: empty, missing and boundary values; error, retry and timeout paths;
+  partial failure halfway through a write; concurrency and ordering; data already stored in
+  the old shape; resources opened and not released. Look outside the diff too: grep for the
+  callers of every function, type, endpoint, event or config key whose signature or
+  contract the diff changes, and report each caller it did not update. Each finding:
+  severity (high = wrong result, lost or corrupted data, crash on a reachable path; medium
+  = wrong on a realistic edge; low = everything else), file:line, the scenario as input →
+  wrong outcome, and the test that would fail. Report nothing you cannot give a scenario
+  for. Then list the claims you examined that held. Under 500 words."
+- **Security** — when step 3 named a trust boundary or a `criticalPaths` match; otherwise
+  skip it and the report says why, naming what the diff touches. The brief: "Load the
+  `security-audit` skill in guidance mode — not the full audit: no phases, no output
+  directory, no files — and review only this diff for the attack classes of these
+  boundaries: <the list from step 3>. Source only: read, never build, run or install. Each
+  finding: severity on the Correctness scale (what `security-audit` grades critical is
+  high), file:line, who the attacker is, the entry point, the scenario, and `confirmed` from
+  the code or `needs_validation` with the exact fact still missing. Under 500 words." Its
+  closing line is "do not spawn further agents, and do not invoke a review skill other than
+  `security-audit`."
 - **Standards** and **Spec**: exactly the briefs `code-review` step 4 defines — for
   Standards, the standards-source list from step 3 **and** the smell baseline pasted in
   full; for Spec, the spec (or PR description).
@@ -70,20 +112,58 @@ these briefs are ours to close it in.
   'could be simpler' without a named alternative, and never flag what the skill lists under
   'what lean never removes'. Under 400 words."
 
-## 5. Report, three headings, no reranking
+## 5. Reproduce before you comment
 
-Present `## Standards`, `## Spec`, `## Lean`, each verbatim or lightly cleaned. Do not
-merge or rerank findings across axes: a change can pass two and fail one, and that is the
-information. End with one line per axis — count and worst finding — and say which spec
-the Spec axis used.
+A finding is a claim until a test fails on it. A wrong claim posted on a colleague's PR
+costs the next right one its hearing, so every high or medium Correctness and Security
+finding is tried as a failing test in the worktree before it becomes a comment:
 
-## 6. Draft the comments
+- A PR from a fork (`isCrossRepository`), or from outside the team, is code nobody has
+  vetted: ask the user before running any of it. Until they say yes, its findings stay
+  unreproduced.
+- Run the project's own test command. Each worktree has its own dependencies — the
+  project's frozen install from its lockfile (`npm ci`, `uv sync --frozen`), or a copy of
+  the main checkout's (`cp -cR` clones it on APFS) — never a link: test setup that
+  generates into them (a Prisma client, a build cache) would write into the user's
+  checkout and into the other reproducers'. When the suite cannot run there, the finding
+  stays unreproduced — say so.
+- A single finding you reproduce yourself. Two or more run in parallel, one sub-agent per
+  finding, each in its own worktree of the PR head, with the Reproduce brief in
+  [../flow/briefs.md](../flow/briefs.md): the PR description stands in for the contract,
+  and the sub-agent stops at `RED` or `CANNOT` — the fix is the author's.
+- A test that goes red on a missing import, a typo or a wrong fixture is not a
+  reproduction: read it before trusting it.
+
+The tests stay local. Never push to the author's branch and never commit in their name:
+a reproduced finding reaches them as a comment with the test in it.
+
+## 6. Report, five headings, no reranking
+
+Present `## Correctness`, `## Security`, `## Standards`, `## Spec`, `## Lean`, in that
+order, each verbatim or lightly cleaned. Do not merge or rerank findings across axes: a
+change can pass four and fail one, and that is the information. Mark each Correctness and
+Security finding **reproduced** (the test name), **not reproduced** (what was tried, or why
+it could not run) or **not tried** (low). End with one line per axis — count and worst
+finding — and say which spec the Spec axis used.
+
+## 7. Draft the comments
 
 Turn the findings worth a human's attention into review comments with the
 `comment-writer` skill: one per finding, anchored to a file and line, written to the
 author as a teammate — the observation, why it matters here, and the concrete alternative
-when there is one. Lean findings are suggestions unless they add a dependency; Standards
-findings cite the standard; Spec findings quote the description line.
+when there is one.
+
+- A reproduced finding is stated as a fact, with the failing test pasted in so the author
+  can run it. A reproduced high is the one finding that justifies requesting changes.
+- A finding that was not reproduced is written as a question that names its scenario
+  ("what happens here when the list is empty?"), never as an assertion.
+- Lean findings are suggestions unless they add a dependency; Standards findings cite the
+  standard; Spec findings quote the description line.
 
 Show the drafts to the user. Post nothing unless asked; when asked, use
 `gh pr comment` for the summary or `gh pr review --comment` for inline threads.
+
+## 8. Clean up
+
+Remove the worktrees once the drafts are shown — `git worktree remove --force <dir>` for
+each — after copying out any reproduction test the user wants to keep.

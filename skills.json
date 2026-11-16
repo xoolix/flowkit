@@ -101,7 +101,7 @@
       "name": "pr-review",
       "role": "on-demand",
       "origin": "flowkit",
-      "when": "Reviewing someone else's PR or branch: Standards and Spec from code-review plus a Lean axis for over-engineering, ending in draft comments."
+      "when": "Reviewing someone else's PR or branch for what breaks: Correctness always, Security when the diff crosses a trust boundary, then Standards, Spec and Lean; defects are tried as failing tests before they become draft comments."
     },
     {
       "name": "pr",
