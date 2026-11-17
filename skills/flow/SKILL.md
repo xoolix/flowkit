@@ -115,6 +115,12 @@ thing that means verified.
 
 - A failure is information: fix the cause and verify again. Never edit the config, the
   tests or the scope to make a failure go away, and never report success without exit 0.
+- A test that passes and fails on the same code is **flaky**, and a flaky test is a defect:
+  it teaches the loop to rerun instead of fixing, and a red or a green from it proves
+  nothing. Find its cause with `diagnosing-bugs`, whose loop raises the failure rate until
+  the cause shows, and fix that. Rerunning until green, a sleep, a retry or a skip only
+  hides it. When the cause stays unknown, tell the user what you tried and propose deleting
+  the test; delete it only on their yes, and say why in the commit.
 - `?` on the red step means the baseline failed to *load* rather than failing an
   assertion. That is fine only when the change introduces the missing module; otherwise
   your test does not exercise the behaviour yet.
