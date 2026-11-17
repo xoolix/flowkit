@@ -151,3 +151,22 @@ test('criticalPaths are read from the user checkout, where a local install keeps
   const step = text.slice(text.search(/^## 3\./m), text.search(/^## 4\./m));
   assert.match(step, /criticalPaths[^.]*(user's|main) checkout/i);
 });
+
+// A bug that was already on the base is not the author's to fix; charging it to their PR is
+// noise that buries the findings that are theirs.
+test('pre-existing defects are told apart and kept off the author PR', () => {
+  const text = read('skills/pr-review/SKILL.md');
+  for (const axis of ['Correctness', 'Security']) {
+    const brief = section(briefs(), axis);
+    assert.match(brief, /pre-existing/, `${axis} brief`);
+    assert.match(brief, /introduced/, `${axis} brief`);
+  }
+  // Made reachable by the diff is the author's, even when the faulty line is older.
+  assert.match(section(briefs(), 'Correctness'), /reachable/i);
+  const step = text.slice(text.search(/^## \d+\. Reproduce/m), text.search(/^## \d+\. Report/m));
+  assert.match(step, /introduced high or medium/i);
+  const report = text.slice(text.search(/^## \d+\. Report/m), text.search(/^## \d+\. Draft the comments/m));
+  assert.match(report, /pre-existing/i);
+  const comments = text.slice(text.search(/^## \d+\. Draft the comments/m));
+  assert.match(comments, /pre-existing[^.]*(never|not)[^.]*author/i);
+});

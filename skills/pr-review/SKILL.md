@@ -88,8 +88,10 @@ close it in.
   contract the diff changes, and report each caller it did not update. Each finding:
   severity (high = wrong result, lost or corrupted data, crash on a reachable path; medium
   = wrong on a realistic edge; low = everything else), file:line, the scenario as input →
-  wrong outcome, and the test that would fail. Report nothing you cannot give a scenario
-  for. Then list the claims you examined that held. Under 500 words."
+  wrong outcome, and the test that would fail. Mark each one `introduced` — the diff
+  creates it, or makes an older defect reachable — or `pre-existing`, when the same
+  scenario already fails on the base. Report nothing you cannot give a scenario for. Then
+  list the claims you examined that held. Under 500 words."
 - **Security** — when step 3 named a trust boundary or a `criticalPaths` match; otherwise
   skip it and the report says why, naming what the diff touches. The brief: "Load the
   `security-audit` skill in guidance mode — not the full audit: no phases, no output
@@ -97,7 +99,8 @@ close it in.
   boundaries: <the list from step 3>. Source only: read, never build, run or install. Each
   finding: severity on the Correctness scale (what `security-audit` grades critical is
   high), file:line, who the attacker is, the entry point, the scenario, and `confirmed` from
-  the code or `needs_validation` with the exact fact still missing. Under 500 words." Its
+  the code or `needs_validation` with the exact fact still missing, and `introduced` or
+  `pre-existing` as in the Correctness brief. Under 500 words." Its
   closing line is "do not spawn further agents, and do not invoke a review skill other than
   `security-audit`."
 - **Standards** and **Spec**: exactly the briefs `code-review` step 4 defines — for
@@ -115,8 +118,8 @@ close it in.
 ## 5. Reproduce before you comment
 
 A finding is a claim until a test fails on it. A wrong claim posted on a colleague's PR
-costs the next right one its hearing, so every high or medium Correctness and Security
-finding is tried as a failing test in the worktree before it becomes a comment:
+costs the next right one its hearing, so every introduced high or medium Correctness and
+Security finding is tried as a failing test in the worktree before it becomes a comment:
 
 - A PR from a fork (`isCrossRepository`), or from outside the team, is code nobody has
   vetted: ask the user before running any of it. Until they say yes, its findings stay
@@ -143,7 +146,9 @@ Present `## Correctness`, `## Security`, `## Standards`, `## Spec`, `## Lean`, i
 order, each verbatim or lightly cleaned. Do not merge or rerank findings across axes: a
 change can pass four and fail one, and that is the information. Mark each Correctness and
 Security finding **reproduced** (the test name), **not reproduced** (what was tried, or why
-it could not run) or **not tried** (low). End with one line per axis — count and worst
+it could not run) or **not tried** (low). Pre-existing findings go last under their axis,
+under **Pre-existing — not this PR's**: true, and worth knowing, but not the author's to
+fix here. End with one line per axis — count and worst
 finding — and say which spec the Spec axis used.
 
 ## 7. Draft the comments
@@ -157,6 +162,9 @@ when there is one.
   can run it. A reproduced high is the one finding that justifies requesting changes.
 - A finding that was not reproduced is written as a question that names its scenario
   ("what happens here when the list is empty?"), never as an assertion.
+- A pre-existing finding is never drafted against the author: it is not their change.
+  Offer it to the user as an issue of its own; a PR that only makes it reachable has it
+  marked introduced, and it is the author's.
 - Lean findings are suggestions unless they add a dependency; Standards findings cite the
   standard; Spec findings quote the description line.
 
