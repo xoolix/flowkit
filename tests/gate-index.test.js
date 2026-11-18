@@ -160,3 +160,20 @@ test('commit modes that pick hunks while committing are refused during a run', (
   ])
     assert.equal(hook(command).status, 0, command);
 });
+
+// The order a project may require (fuego-tdd): the red test in a commit of its own, then the
+// implementation — both made after verify, without leaving the run.
+test('the verified work can ship as a test commit then an implementation commit', () => {
+  const p = project();
+  p.write('sum.js', 'exports.sum = (a, b) => a + b;\n');
+  assert.equal(p.flowkit('verify').status, 0);
+  const commit = message => p.git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', message);
+  p.git('add', 'sum.test.js');
+  assert.equal(p.flowkit('gate').status, 0, 'the test commit');
+  assert.equal(commit('test: sum adds').status, 0);
+  p.git('add', 'sum.js');
+  assert.equal(p.flowkit('gate').status, 0, 'the implementation commit');
+  const trailer = p.flowkit('commit-message').stdout.match(/^Verified-Tree: (\w+)$/m);
+  assert.equal(commit('fix: sum adds').status, 0);
+  assert.equal(trailer?.[1], p.git('rev-parse', 'HEAD^{tree}').stdout.trim());
+});

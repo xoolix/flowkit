@@ -221,6 +221,14 @@ review, and trailers a reader can check (`Verified-Tree` equals the commit's tre
 commit the whole verified work). Follow the repository's rules on attribution; add none
 of your own. After delivery: `node .flowkit/bin/flowkit close`.
 
+One commit is the default. When the project wants the failing test in its own commit ahead
+of the implementation (a TDD rule of its own, say), make both commits after `verify`:
+`git add` the test files and commit them with the project's test message, then `git add`
+the rest and commit it with the why and the `flowkit commit-message` block — whose
+`Verified-Tree` then matches that second commit. The gate lets each through, since what is
+staged matches the verified candidate. Never close the run to get a commit past the gate:
+closing abandons the verification the commit exists to carry.
+
 A commit that changes how agents work in the repository — `AGENTS.md`, the conventions, a
 skill every branch needs — belongs on the branch the others are cut from, not on the
 feature branch you happen to be on: it disappears the moment the branch changes, and
