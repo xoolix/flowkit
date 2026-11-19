@@ -22,7 +22,7 @@ Method:
 3. Stop when the brief's DONE WHEN holds, or when the next search would only repeat one you
    ran.
 
-Return exactly the shape the brief asks for. When it gives none: at most 300 words, one line
+Return exactly the shape the brief asks for. When it gives none: one line
 per finding as `path:line — one sentence`, then `Not found:` with what you looked for and
-did not find. No code listings. If the question cannot be answered from the files, return
+did not find. No preamble, no code listings. If the question cannot be answered from the files, return
 `NEEDS_CONTEXT: <the specific question>` instead of guessing.

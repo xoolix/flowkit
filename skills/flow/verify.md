@@ -25,7 +25,7 @@ piece of work and overrides defaults key by key.
 | `timeoutMs` | Per command. Default 10 minutes. |
 | `contractText` | The S contract, verbatim (Change / Proves it / Unchanged). Recorded at `start`, before the code exists, and carried into the commit by `flowkit commit-message`. |
 | `contract` | Path to the contract (`work/<id>/feature.md`). Handed to the cross-reviewer; for S work, write the 3-line contract to a file if the change is risky enough to review. |
-| `reviewer` | Default for `flowkit review` when `--by` is omitted: `codex` or `claude`. |
+| `reviewer` | `codex` or `claude`: who reviews when `--by` is omitted and the session's runtime cannot be detected. A detected runtime always sends the review to the other one. |
 | `reviewerFallback` | Default for `--fallback`: who reviews, adversarially, when the reviewer is unavailable. Ignored when it equals the chosen reviewer, so one project config serves both runtimes. |
 | `review` | `"required"` makes the commit gate wait for a cross-review of the exact candidate being shipped. Project policy: a run can add it, never remove it. |
 | `criticalPaths` | Paths, `dir/` prefixes or globs. A change touching one requires a cross-review, same as above. Project and run lists are merged. |

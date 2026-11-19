@@ -91,7 +91,7 @@ close it in.
   wrong outcome, and the test that would fail. Mark each one `introduced` — the diff
   creates it, or makes an older defect reachable — or `pre-existing`, when the same
   scenario already fails on the base. Report nothing you cannot give a scenario for. Then
-  list the claims you examined that held. Under 500 words."
+  list the claims you examined that held. One finding per entry, no preamble."
 - **Security** — when step 3 named a trust boundary or a `criticalPaths` match; otherwise
   skip it and the report says why, naming what the diff touches. The brief: "Load the
   `security-audit` skill in guidance mode — not the full audit: no phases, no output
@@ -100,12 +100,13 @@ close it in.
   finding: severity on the Correctness scale (what `security-audit` grades critical is
   high), file:line, who the attacker is, the entry point, the scenario, and `confirmed` from
   the code or `needs_validation` with the exact fact still missing, and `introduced` or
-  `pre-existing` as in the Correctness brief. Under 500 words." Its
+  `pre-existing` as in the Correctness brief. One finding per entry, no preamble." Its
   closing line is "do not spawn further agents, and do not invoke a review skill other than
   `security-audit`."
 - **Standards** and **Spec**: exactly the briefs `code-review` step 4 defines — for
   Standards, the standards-source list from step 3 **and** the smell baseline pasted in
-  full; for Spec, the spec (or PR description).
+  full; for Spec, the spec (or PR description) — except their word cap, so no finding is
+  cut off: end each with "One finding per entry, no preamble." instead.
 - **Lean**: paste the `lean-code` skill in full, then: "For every unit the diff *adds* — a
   file, module, class, function, parameter, option, dependency, abstraction — walk the
   ladder and report only where a lower rung already solves it: name the existing helper,
@@ -113,7 +114,7 @@ close it in.
   hunk. Also report the listed smells (one-implementation interfaces, single-value
   parameters, one-line wrappers, tiny new files, unused 'reusable' helpers). Never report
   'could be simpler' without a named alternative, and never flag what the skill lists under
-  'what lean never removes'. Under 400 words."
+  'what lean never removes'. One finding per entry, no preamble."
 
 ## 5. Reproduce before you comment
 

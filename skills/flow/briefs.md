@@ -13,7 +13,7 @@ GOAL: <the one outcome wanted, and what it is for>
 KNOWN: <facts already established — paths, names, decisions, constraints — so it does not rediscover them>
 LOOK AT: <files, directories or commands to start from>
 DONE WHEN: <the condition that ends the task>
-RETURN: <exact shape of the answer, and a word limit>
+RETURN: <exact shape of the answer: one line per item, no preamble, no file dumps>
 ```
 
 End every brief with: `If you lack something you need, return NEEDS_CONTEXT with the
@@ -28,7 +28,7 @@ returns before acting on it and a wrong one is cheap to catch. Ask for conclusio
 independent.
 
 ```
-RETURN: at most 300 words. For each finding: path:line, one sentence. Then "Not found:" for
+RETURN: for each finding: path:line, one sentence. Then "Not found:" for
 anything you looked for and did not find. No code listings.
 ```
 
@@ -83,8 +83,8 @@ LOOK AT: <the file:line of the finding and the test file(s)>.
 DONE WHEN: the test runs and fails for the reason the finding describes — or you have tried
   the scenario and two variants of it and the code behaves correctly.
 RETURN: RED with the test file path, the test name and the last 10 lines of the failing
-  output; or CANNOT with the inputs you tried and what the code did instead. At most 100
-  words besides the output.
+  output; or CANNOT with the inputs you tried and what the code did instead. Nothing
+  else.
 ```
 
 Launch all of them in one message. Then, for each `RED`, bring the test into the
@@ -106,5 +106,5 @@ KNOWN: contract <path>; interface decisions already made: <signatures, names, fo
 LOOK AT: <entry files>.
 DONE WHEN: `flowkit verify` exits 0 for a run you start with scope <paths>.
 RETURN: one of DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED, then the flowkit verify
-  summary verbatim, then at most 100 words on anything the integrator must know.
+  summary verbatim, then only what the integrator must know.
 ```

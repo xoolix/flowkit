@@ -181,8 +181,12 @@ test('a reviewer that answered is never replaced: a malformed answer fails, its 
     'the fallback must not run',
   );
   assert.equal(p.flowkit('gate').status, 2, 'no clean review was recorded');
-  // The reviewers are told which severities exist, so a conforming answer cannot be malformed.
-  assert.match(p.calls()[0].prompt, /"enum":\["high","medium","low"\]/);
+  // The reviewers are told which severities exist, so a conforming answer cannot be malformed;
+  // the CLI enforces the schema itself, so the prompt names them rather than pasting it.
+  assert.match(p.calls()[0].prompt, /severity \(high, medium or low\)/);
+  assert.doesNotMatch(p.calls()[0].prompt, /"enum"/);
+  // A CLI that returns free text instead of structured output still needs the top-level shape.
+  assert.match(p.calls()[0].prompt, /"status": "complete"/);
 });
 
 test('an adversarial review that reports no examined claims did not look, and is not a review', () => {
