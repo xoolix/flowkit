@@ -98,6 +98,8 @@ quietly widen it.
   Expected values come from the contract, never from the code under test.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
 - Use `diagnosing-bugs` the moment a fix does not work first time; do not guess twice.
+- When the tests pass, run the `no-comments` skill over every file the run changed, and act
+  on what it accepts, before `verify`. Verify then judges the change as it will be committed.
 - For M work, keep `feature.md` current as you go: check a task only after you observed its
   proof, write the proof beside it, and update **Next** before you stop for any reason.
 - Stay in this session. Delegate only per [briefs.md](briefs.md): a wide search whose

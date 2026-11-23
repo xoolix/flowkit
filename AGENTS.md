@@ -43,8 +43,10 @@ whatever an older install left behind.
 
 - `npm run format` (prettier: 110 columns, single quotes, no bracket spacing, no parens on
   single-argument arrows). Reformat only the lines you touched — a repo-wide pass buries the diff.
-- Comments explain **why**, in prose, where the reason is not already in the code. The comments in
-  `lib/install.js` are the register to match.
+- Comments follow the `no-comments` skill: only its keep-list survives — licence headers, behaviour
+  forced by something we cannot change, public API docs, issue links. A surprise in our own code is
+  a rename, an extraction or a type, not prose. Older files still carry why-comments; they go as
+  each file is touched, never in a repo-wide pass.
 
 ## Git
 

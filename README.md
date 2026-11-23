@@ -158,7 +158,8 @@ it — the `flow` skill triggers on build/fix requests). The agent will:
    decisions, and tasks as tracer bullets — each one behaviour with its own proof, never a
    trailing "regressions" task; more than four, or a dependent chain, is L.
 2. **Start** a run: `flowkit start <id> --config run.json` (tests, test command, scope).
-3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session.
+3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session; then
+   `no-comments` strips the change's comments before it is verified.
 4. **Verify**: `flowkit verify` — exit 0 or it is not done.
 5. **Cross-review** (M/L or risky work): `flowkit review`, which picks the runtime you are not; reproduce
    each finding with a failing test, fix, verify, review again. Then deliver.
@@ -196,7 +197,7 @@ alone), `project` (the project already had a skill of that name; never touched) 
 | Role | Skills |
 |---|---|
 | entry | `flow` (+ `sizing`, `briefs`, `verify` references) — this kit |
-| core | `tdd`, `diagnosing-bugs`, `pr` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) |
+| core | `tdd`, `diagnosing-bugs`, `pr` — vendored · `lean-code` — this kit, ladder inspired by [Ponytail](https://ponytail.dev) · `no-comments` — adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT) |
 | on demand | `slicing` — this kit, adapted from `to-tickets` · `pr-review` — this kit, for colleagues' PRs: Correctness and, at a trust boundary, Security (`security-audit`), each defect tried as a failing test; plus Standards + Spec from `code-review` and a Lean axis · `comment-writer` — adapted from gentle-ai · `show-me` — vendored from [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) · `security-audit` — vendored from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT), loaded in guidance mode when a diff crosses a trust boundary · `codebase-design`, `code-review`, `grilling`, `retro`, `research`, `writing-for-agents` — vendored |
 
 `flowkit skills` also reports **the instruction files**: which of `AGENTS.md`, `CLAUDE.md`,

@@ -25,6 +25,14 @@
       ]
     },
     {
+      "name": "no-comments",
+      "role": "core",
+      "origin": "cursor/plugins",
+      "version": "adapted@2f87c85",
+      "license": "third-party/pstack.LICENSE",
+      "when": "After implementing and before verify: a fresh subagent strips the comments from the change, and each surprise in our own code becomes a refactor instead of prose."
+    },
+    {
       "name": "diagnosing-bugs",
       "role": "core",
       "origin": "mattpocock/skills",

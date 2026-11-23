@@ -39,7 +39,8 @@ removing something makes the diff smaller and a failure mode larger, it stays.
 - A wrapper whose body is a single call to the thing it wraps.
 - A new file for fewer than ~20 lines used from one place.
 - A helper "for reuse" that nothing else uses yet.
-- Comments explaining what the code does instead of code that says it.
+- Comments explaining what the code does instead of code that says it. The `no-comments` skill
+  strips them from every change before it is verified.
 
 When reviewing a diff, apply the same ladder to each added unit and report only what you
 can replace with a named, existing alternative — "use `lib/http.retry` instead of this
