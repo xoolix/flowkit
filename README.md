@@ -118,6 +118,35 @@ Then set the project defaults once:
 { "regress": [["npm", "test"], ["npm", "run", "typecheck"]] }
 ```
 
+### OpenCode: once per machine
+
+OpenCode gets the kit as a plugin that runs from this checkout, so nothing is written into
+any repository:
+
+```sh
+node bin/flowkit opencode install      # then: opencode reload
+git config flowkit.enabled true        # in each repository that works with the flow
+```
+
+`install` writes three files into OpenCode's config directory (`$OPENCODE_CONFIG_DIR`, else
+`~/.config/opencode`):
+
+- a plugin loader, which re-exports `opencode/plugin.mjs` from this checkout, so a `git pull`
+  here updates it;
+- the two agents, `flow-explorer` and `flow-reviewer`, translated to OpenCode's permissions;
+  re-run `install` after they change.
+
+The plugin then does three things:
+
+- It gates `git commit` in every repository, with the same decision Claude Code and Codex
+  get. Without an active run, that lets every commit through.
+- It puts `flowkit` on the PATH of every shell command.
+- It adds the kit's skills only where `flowkit.enabled` is true and the checkout has no
+  `.flowkit/` of its own.
+
+The plugin blocks a call by throwing from OpenCode's `tool.execute.before` hook. That works
+on OpenCode 2.3.2, but OpenCode's plugin docs do not describe it.
+
 ## Use
 
 Ask for work as usual (`/flow add rate limiting to the login endpoint`, or just describe

@@ -22,6 +22,10 @@ test('the driving runtime is read from the session markers each CLI exports', ()
   // Nothing to go on, or one runtime started from inside the other: say nothing.
   assert.equal(driver({}), null);
   assert.equal(driver({CLAUDECODE: '1', CODEX_SESSION_ID: 'abc'}), null);
+  // OpenCode exports its session id to every command it runs. Started from inside a Claude
+  // or Codex session it inherits their marker too, and then nothing is said either.
+  assert.equal(driver({OPENCODE: '1', OPENCODE_SESSION_ID: 'ses_x'}), 'opencode');
+  assert.equal(driver({OPENCODE_SESSION_ID: 'ses_x', CLAUDECODE: '1'}), null);
 });
 
 function project({policy} = {}) {
@@ -51,7 +55,8 @@ else console.log(JSON.stringify({type:'result',is_error:false,structured_output:
   }
   // The driver markers of the session running these tests must not leak in: each case sets
   // the one it is about.
-  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, ...inherited} = process.env;
+  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, OPENCODE_SESSION_ID, ...inherited} =
+    process.env;
   const base_env = {...inherited, PATH: tools + path.delimiter + process.env.PATH, FAKE_LOG: log};
   const flowkit = (env, ...args) => {
     const result = spawnSync(process.execPath, [cli, ...args], {
@@ -118,4 +123,22 @@ test('with no marker at all, the project default still decides', () => {
   const p = project({policy: {reviewer: 'claude'}});
   p.started();
   assert.equal(p.flowkit({}, 'review').json.by, 'claude');
+});
+
+// OpenCode runs whatever model its user configured, so being driven by it says nothing about
+// which family wrote the change: the project default decides, and nothing is called
+// same-family on a guess.
+test('driven by OpenCode, the project default reviews, and the record says who drove', () => {
+  const p = project({policy: {reviewer: 'codex', reviewerFallback: 'claude'}});
+  const opencode = {OPENCODE: '1', OPENCODE_SESSION_ID: 'ses_x'};
+  assert.equal(p.started(opencode).json.ok, true);
+  const record = p.flowkit(opencode, 'review').json;
+  assert.equal(record.by, 'codex');
+  assert.equal(record.driver, 'opencode');
+  assert.equal(record.mode, 'standard');
+  assert.equal(record.sameFamily, undefined);
+  assert.deepEqual(
+    p.calls().map(call => call.bin),
+    ['codex'],
+  );
 });

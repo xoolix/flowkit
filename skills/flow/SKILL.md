@@ -10,6 +10,9 @@ You do the work in this session, with the context you already have. Nothing here
 phase to hand to another agent. The only thing you may not do yourself is decide that
 the work is verified: `flowkit verify` decides that, from what it executes.
 
+`flowkit` is the kit's command. Where a plugin installed the kit it is on the PATH; in a
+checkout that has its own `.flowkit/`, run it as `node .flowkit/bin/flowkit`.
+
 ## 1. Intake — size the work, then write only the contract that size needs
 
 Read the code the request touches before asking anything. Ask the user only product
@@ -49,7 +52,7 @@ its stack's conventions, its domain traps, how its team writes — and they win:
   there that you did not use, read it now and re-check your change against it.
 - When a project skill does the same job as one of this kit's (its own `tdd`, a `diagnose`
   next to `diagnosing-bugs`, a `grill-me` next to `grilling`), use the project's.
-- `node .flowkit/bin/flowkit skills` audits them: which runtime can see each one, whether
+- `flowkit skills` audits them: which runtime can see each one, whether
   its description lets it trigger, and which duplicate a kit skill. Tell the user about a
   skill that matters and that you cannot see — do not work around it silently.
 
@@ -77,7 +80,7 @@ Then write the run config to a temp file and start. This records the working tre
 baseline every later claim is checked against. See [verify.md](verify.md) for the fields.
 
 ```sh
-node .flowkit/bin/flowkit start <id> --config <file.json>
+flowkit start <id> --config <file.json>
 ```
 
 Put the contract in the config so it is recorded *before* the code exists: `contractText`
@@ -105,7 +108,7 @@ quietly widen it.
 ## 4. Verify — evidence, not assertion
 
 ```sh
-node .flowkit/bin/flowkit verify
+flowkit verify
 ```
 
 It replays your tests against the baseline (they must fail there), runs them on your
@@ -153,8 +156,8 @@ For M and L work, or anything touching auth, data integrity, concurrency or a pu
 contract, have the runtime you are **not** review it:
 
 ```sh
-node .flowkit/bin/flowkit review          # picks the runtime you are not, from your session
-node .flowkit/bin/flowkit review --by codex --fallback claude    # or name both yourself
+flowkit review          # picks the runtime you are not, from your session
+flowkit review --by codex --fallback claude    # or name both yourself
 ```
 
 Left alone, the tool reads which runtime is running it and sends the review to the other
@@ -213,13 +216,13 @@ for *why*. Write the subject and the why yourself, in the repository's language 
 style: the problem, why this fix, what you ruled out. Then append, unedited, the output of
 
 ```sh
-node .flowkit/bin/flowkit commit-message
+flowkit commit-message
 ```
 
 It adds the contract as recorded before the change, what was executed to verify it, the
 review, and trailers a reader can check (`Verified-Tree` equals the commit's tree when you
 commit the whole verified work). Follow the repository's rules on attribution; add none
-of your own. After delivery: `node .flowkit/bin/flowkit close`.
+of your own. After delivery: `flowkit close`.
 
 One commit is the default. When the project wants the failing test in its own commit ahead
 of the implementation (a TDD rule of its own, say), make both commits after `verify`:

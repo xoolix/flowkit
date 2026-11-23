@@ -20,6 +20,8 @@ const USAGE = `flowkit — deterministic checks for agent-driven work
   flowkit status [id]                 attempts, time spent and whether the verdict is still fresh
   flowkit gate                        exit 2 when an active run is unverified or stale (for hooks)
   flowkit hook pre-bash               hook adapter (Claude Code and Codex): gates \`git commit\` in agent sessions
+  flowkit opencode install            set OpenCode up once per machine: a plugin that runs from this checkout
+                                      (commit gate, skills where \`git config flowkit.enabled\` is true) and the agents
   flowkit close [id]                  end a run, keeping its evidence
 
 Run config (JSON): {"tests": ["path/to/new.test"], "testCmd": ["npm","test","--","path"],
@@ -211,6 +213,17 @@ function main(argv) {
     return;
   }
   if (action === 'hook') return require('../lib/hook').run(rest[0]);
+  if (action === 'opencode' && rest[0] === 'install') {
+    const report = require('../lib/opencode').install();
+    const lines = [
+      `flowkit opencode install: ${report.changed.length ? report.changed.join(', ') : 'already up to date'} in ${report.dir}`,
+      '  run `opencode reload` (or restart OpenCode) to load it;',
+      '  then, in each repository that works with the flow: git config flowkit.enabled true',
+    ];
+    for (const warning of report.warnings) lines.push(`  ! ${warning}`);
+    console.error(lines.join('\n'));
+    return out(report);
+  }
   throw Error('Unknown command: ' + action + '\n\n' + USAGE);
 }
 
