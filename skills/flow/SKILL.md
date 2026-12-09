@@ -98,6 +98,11 @@ quietly widen it.
   Expected values come from the contract, never from the code under test.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
 - Use `diagnosing-bugs` the moment a fix does not work first time; do not guess twice.
+- Every mistake of yours becomes a check: when `diagnosing-bugs` finds the cause of a bug —
+  including one a colleague found in PR review or one that reached production — or when the
+  user corrects how you did something, take that mistake to the `guardrail` skill. It is
+  queued under `## Guardrails` in `feature.md` (M) or in the delivery (S), and built in its
+  own run once this one is verified.
 - When the tests pass, run the `no-comments` skill over every file the run changed, and act
   on what it accepts, before `verify`. Verify then judges the change as it will be committed.
 - For M work, keep `feature.md` current as you go: check a task only after you observed its
@@ -138,6 +143,9 @@ thing that means verified.
      `model_reasoning_effort` in Codex. You cannot raise your own.
   3. Still failing: say a bigger model is warranted, with what was tried and what each
      attempt showed.
+- A regression `verify` reports that your change caused — a typecheck, lint or test that
+  passed on the baseline — is a mistake for the `guardrail` skill once you have fixed it,
+  unless a rule already caught it.
 - `tests: []` is legitimate for refactors and config work. Say plainly that nothing
   proved red-before-green.
 
@@ -181,7 +189,8 @@ never sees your reasoning. Project policy (`review: "required"` or `criticalPath
 
 Each finding is a **claim to reproduce, not a verdict**. For every high or medium finding:
 write the failing test its scenario describes. Red → it is real: fix it, `verify`, and
-`review` again (a fix is new code nobody else has read). Cannot make it fail → tell the
+`review` again (a fix is new code nobody else has read), and queue the mistake for the
+`guardrail` skill. Cannot make it fail → tell the
 user what you tried and why you are dismissing it. Never argue a finding away in prose.
 Two or more such findings in one round are reproduced **in parallel**, one subagent per
 finding, with the Reproduce brief in [briefs.md](briefs.md); a single one you reproduce
@@ -224,7 +233,8 @@ flowkit commit-message
 It adds the contract as recorded before the change, what was executed to verify it, the
 review, and trailers a reader can check (`Verified-Tree` equals the commit's tree when you
 commit the whole verified work). Follow the repository's rules on attribution; add none
-of your own. After delivery: `flowkit close`.
+of your own. After delivery: `flowkit close`, then take each queued guardrail through the
+`guardrail` skill, one run each.
 
 One commit is the default. When the project wants the failing test in its own commit ahead
 of the implementation (a TDD rule of its own, say), make both commits after `verify`:
