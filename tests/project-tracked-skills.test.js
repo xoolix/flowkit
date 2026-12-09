@@ -126,6 +126,28 @@ test('a tracked symlink that loops inside a kit skill does not stop init', () =>
   r.init(r.root);
 });
 
+test('a worktree\'s own bridge into its .agents/skills is left alone, and a link elsewhere is still reported', () => {
+  const r = repo();
+  r.commitFile('.agents/skills/team/SKILL.md', '---\nname: team\ndescription: Team rule.\n---\nOurs.\n');
+  r.commitFile('.agents/skills/other/SKILL.md', '---\nname: other\ndescription: Other rule.\n---\nOurs.\n');
+  r.init(r.root, '--local');
+  assert.ok(fs.existsSync(path.join(r.root, '.claude/skills/team')), 'the main checkout bridged it for Claude Code');
+  const worktree = path.join(r.base, 'wt');
+  const noHooks = path.join(r.base, 'no-hooks');
+  fs.mkdirSync(noHooks);
+  r.git(r.root, '-c', `core.hooksPath=${noHooks}`, 'worktree', 'add', '-q', '-b', 'feat/x', worktree);
+  fs.mkdirSync(path.join(worktree, '.claude/skills'), {recursive: true});
+  fs.symlinkSync('../../.agents/skills/team', path.join(worktree, '.claude/skills/team'));
+  const elsewhere = path.join(r.base, 'elsewhere');
+  fs.mkdirSync(elsewhere);
+  fs.symlinkSync(elsewhere, path.join(worktree, '.claude/skills/other'));
+
+  const report = r.init(worktree);
+  assert.ok(report.skipped.includes('.claude/skills/team'), JSON.stringify(report.skipped));
+  assert.equal(fs.readlinkSync(path.join(worktree, '.claude/skills/team')), '../../.agents/skills/team');
+  assert.deepEqual(report.kept, ['.claude/skills/other']);
+});
+
 test('an untracked edit to a kit file is still kept, and a committed shared install still upgrades', () => {
   const local = repo();
   local.init(local.root, '--local');
