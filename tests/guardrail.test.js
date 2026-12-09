@@ -33,6 +33,34 @@ test('guardrail ships as a core skill that classifies a mistake, climbs a ladder
   assert.match(text, /user's yes/);
 });
 
+test("guardrail carries pstack's correct: architecture first, messages that name the fix, ratchets and dated exceptions", () => {
+  const text = read('skills/guardrail/SKILL.md');
+  assert.match(text, /pstack[\s\S]{0,200}`correct`[\s\S]{0,200}MIT/, 'credits the upstream skill');
+  const classes = text.slice(text.indexOf('## 2.'), text.indexOf('## 3.'));
+  assert.ok(classes.indexOf('**Architecture') > -1, 'an architecture class');
+  assert.ok(classes.indexOf('**Architecture') < classes.indexOf('**Type'), 'tried before a type');
+  assert.match(text, /`message` names what to use instead/);
+  assert.match(text, /prose rule[\s\S]{0,200}delete\s+that\s+prose\s+in\s+the\s+same\s+commit/i);
+  assert.match(text, /ratchet/i);
+  assert.match(text, /--suppress-rule/, 'ESLint bulk suppressions');
+  assert.match(text, /--add-noqa/, 'ruff');
+  assert.match(text, /ast-grep-ignore/, 'ast-grep suppresses the hit on its line');
+  assert.doesNotMatch(text, /`ignores`/, 'ignores skips whole files, future hits included: no ratchet');
+  const proof = text.slice(text.indexOf('## 5.'), text.indexOf('## 6.'));
+  assert.match(proof, /\*\*Architecture\.\*\*[\s\S]{0,400}fails\s+on\s+the\s+baseline/, 'a removal is proven red too');
+  assert.match(text.slice(text.indexOf('## 6.')), /refactor/, 'and committed as a refactor, not chore(lint)');
+  assert.match(text, /exception[\s\S]{0,200}reason[\s\S]{0,100}expiry[\s\S]{0,100}user's yes/i);
+});
+
+test('the flow attacks the premise before escalating, fixes only legitimate states with guards, and tests behaviour', () => {
+  const flow = read('skills/flow/SKILL.md');
+  const escalation = flow.slice(flow.indexOf('escalate in this order'), flow.indexOf('A regression `verify` reports'));
+  assert.match(escalation, /^\s*1\. [\s\S]*premise/m, 'the premise comes first');
+  const phrase = words => new RegExp(words.split(' ').join('\\s+'));
+  assert.match(flow, phrase('is a fix only when the state it handles is legitimate'));
+  assert.match(flow, phrase('fails when the behaviour breaks and keeps passing when only the internals change'));
+});
+
 test('init installs guardrail for Claude Code and Codex', () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'flowkit-gr-')));
   try {

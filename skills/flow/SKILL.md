@@ -95,9 +95,12 @@ quietly widen it.
 ## 3. Implement
 
 - Use the `tdd` skill: one behaviour → one failing test → minimal code, at a public seam.
-  Expected values come from the contract, never from the code under test.
+  Expected values come from the contract, never from the code under test. A test earns its
+  place when it fails when the behaviour breaks and keeps passing when only the internals change.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
 - Use `diagnosing-bugs` the moment a fix does not work first time; do not guess twice.
+  Fix where the system first went wrong, not where it surfaced: a guard, a retry or a swallowed
+  error is a fix only when the state it handles is legitimate — otherwise find what produced it.
 - Every mistake of yours becomes a check: when `diagnosing-bugs` finds the cause of a bug —
   including one a colleague found in PR review or one that reached production — or when the
   user corrects how you did something, take that mistake to the `guardrail` skill. It is
@@ -137,11 +140,14 @@ thing that means verified.
 - When `verify` fails twice on the same cause — even when `diagnosing-bugs` found the cause
   and only the fix keeps failing — escalate in this order, cheapest lever first, never a
   third attempt at the same fix:
-  1. Check that the test exercises the behaviour: a check that can say yes or no for the
+  1. Attack the premise: write down, in one sentence, what every failed attempt assumed, and
+     test it with an observation that would come out differently if it were false. A premise
+     the evidence contradicts is the cause; the fixes were never the problem.
+  2. Check that the test exercises the behaviour: a check that can say yes or no for the
      right reason is worth more than a stronger model guessing.
-  2. Ask the user to raise the effort one level — `/effort high` in Claude Code, or
+  3. Ask the user to raise the effort one level — `/effort high` in Claude Code, or
      `model_reasoning_effort` in Codex. You cannot raise your own.
-  3. Still failing: say a bigger model is warranted, with what was tried and what each
+  4. Still failing: say a bigger model is warranted, with what was tried and what each
      attempt showed.
 - A regression `verify` reports that your change caused — a typecheck, lint or test that
   passed on the baseline — is a mistake for the `guardrail` skill once you have fixed it,
