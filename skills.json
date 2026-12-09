@@ -120,6 +120,14 @@
       "when": "The app changed under its drive-<app> skill, or a journey failed for a reason its map does not mention: source readers per feature, one live pass on every profile, one commit of proven corrections."
     },
     {
+      "name": "no-prose",
+      "role": "on-demand",
+      "origin": "cursor/plugins",
+      "version": "adapted@aa9d1df",
+      "license": "third-party/pstack.LICENSE",
+      "when": "Auditing the prose agents read — AGENTS.md, CLAUDE.md, rule files, the project's skills — claim by claim: restatements deleted with their source cited, enforceable rules queued for guardrail, judgement calls kept and trimmed; one commit on the user's yes."
+    },
+    {
       "name": "show-me",
       "role": "on-demand",
       "origin": "humanlayer/skills",
