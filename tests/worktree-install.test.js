@@ -186,6 +186,33 @@ test('a worktree that was never linked is left alone', () => {
   assert.equal(fs.existsSync(path.join(p.worktree, '.flowkit')), false);
 });
 
+test('a linked worktree whose directory lost its .git does not stop init, and the others are still synced', () => {
+  const p = main();
+  p.flowkit(p.worktree, 'init');
+  const healthy = path.join(path.dirname(p.root), 'wt2');
+  p.git(
+    p.root,
+    '-c',
+    `core.hooksPath=${path.join(path.dirname(p.root), 'no-hooks')}`,
+    'worktree',
+    'add',
+    '-q',
+    '-b',
+    'feat/y',
+    healthy,
+  );
+  p.flowkit(healthy, 'init');
+  fs.rmSync(path.join(p.worktree, '.git'));
+  const name = '.claude/skills/brand-new';
+  fs.mkdirSync(path.join(p.root, name), {recursive: true});
+  fs.writeFileSync(path.join(p.root, name, 'SKILL.md'), '# new\n');
+
+  const result = p.flowkit(p.root, 'init');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.readFileSync(path.join(healthy, name, 'SKILL.md'), 'utf8'), '# new\n');
+  assert.equal(fs.existsSync(path.join(p.worktree, name)), false);
+});
+
 test('a worktree of a project installed into the tree needs nothing: the files are tracked', () => {
   const p = main({local: false});
   // The branch carries the install, so there is nothing to link and init behaves normally.
