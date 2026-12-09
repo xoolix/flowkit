@@ -177,6 +177,17 @@ needs-validation finding is a claim to reproduce with a failing test, exactly li
 cross-review finding below; the reproduction is your own test through `flowkit verify`. The
 full audit, all six phases, is the user's call: offer it for a project, never start it in a run.
 
+### Blast radius — when the change touches `criticalPaths`, or is a small diff you do not trust
+
+Before cross-review, write down in one sentence the one fact the change is safe because of —
+"this call only drops cache entries that are already dead", "no other reader parses this
+column". Look for it where grep stops: the source of the library you call at its pinned
+version, when things run, data another program reads, a feature flag, code a few hops away.
+Then prove it with a script or test that runs the real code and fails loud if the fact is
+false, and put the fact, the script and its output in the delivery. A fact you could only
+point at or walk through is reported unproven, with the reason. When the script shows the fact
+is false, that is a bug: write its failing test and verify again.
+
 ### Cross-review — another model reads the verified diff
 
 For M and L work, or anything touching auth, data integrity, concurrency or a public

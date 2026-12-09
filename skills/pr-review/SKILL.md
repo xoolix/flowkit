@@ -7,6 +7,10 @@ disable-model-invocation: true
 
 # PR review
 
+> The Correctness brief's search beyond grep and its one safety fact are adapted from
+> [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s `blast-radius`, © 2026 Lauren
+> Tan, MIT — see `third-party/pstack.LICENSE` in the kit.
+
 A review for work you did not write. Its first job is to find what breaks before it
 merges; the rest is how the change reads. Each axis is a separate reading of the same
 diff, so none masks the others, and the result is comments a teammate would be glad to
@@ -85,7 +89,17 @@ close it in.
   partial failure halfway through a write; concurrency and ordering; data already stored in
   the old shape; resources opened and not released. Look outside the diff too: grep for the
   callers of every function, type, endpoint, event or config key whose signature or
-  contract the diff changes, and report each caller it did not update. Each finding:
+  contract the diff changes, and report each caller it did not update. Then look where grep
+  stops: the source of each library the diff calls, at the pinned version in the lockfile and
+  with any local patch; when things run — ordering, async callbacks, teardown; data another
+  program reads — a JSON response, a database column, a wire format, a file another language
+  parses; a feature flag; code two or three hops downstream. Name the one fact the change is
+  safe because of — most risky-looking changes rest on a single one — and place it on this
+  ladder: said, pointed at its file:line, walked the failing case step by step and it
+  does not reach, ran a script or test against the real code that fails loud if the fact is
+  false, reproduced in the running app. You read only: take it as far as walked, then write
+  the script that would prove it — do not run it — and report the fact as unproven, with the
+  script and the rung it reached. Each finding:
   severity (high = wrong result, lost or corrupted data, crash on a reachable path; medium
   = wrong on a realistic edge; low = everything else), file:line, the scenario as input →
   wrong outcome, and the test that would fail. Mark each one `introduced` — the diff
@@ -124,7 +138,11 @@ Security finding is tried as a failing test in the worktree before it becomes a 
 
 - A PR from a fork (`isCrossRepository`), or from outside the team, is code nobody has
   vetted: ask the user before running any of it. Until they say yes, its findings stay
-  unreproduced.
+  unreproduced and its safety fact unproven.
+- Run the Correctness sub-agent's safety-fact script here, under the same rule, and record
+  the rung the fact reached: ran, or still unproven and why. When the fact shows in what a
+  user sees and the project's `drive-<app>` skill maps that feature, drive it there too: the
+  fact is then reproduced in the running app.
 - Run the project's own test command. Each worktree has its own dependencies — the
   project's frozen install from its lockfile (`npm ci`, `uv sync --frozen`), or a copy of
   the main checkout's (`cp -cR` clones it on APFS) — never a link: test setup that
@@ -147,7 +165,8 @@ Present `## Correctness`, `## Security`, `## Standards`, `## Spec`, `## Lean`, i
 order, each verbatim or lightly cleaned. Do not merge or rerank findings across axes: a
 change can pass four and fail one, and that is the information. Mark each Correctness and
 Security finding **reproduced** (the test name), **not reproduced** (what was tried, or why
-it could not run) or **not tried** (low). Pre-existing findings go last under their axis,
+it could not run) or **not tried** (low). Open `## Correctness` with the safety fact and the
+rung it reached, as step 5 left it. Pre-existing findings go last under their axis,
 under **Pre-existing — not this PR's**: true, and worth knowing, but not the author's to
 fix here. End with one line per axis — count and worst
 finding — and say which spec the Spec axis used.
