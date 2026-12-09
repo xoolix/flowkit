@@ -104,6 +104,22 @@
       "when": "Writing a review comment, replying to feedback, or commenting on a PR or issue — including replies to cross-review findings."
     },
     {
+      "name": "create-app-verification",
+      "role": "on-demand",
+      "origin": "cursor/plugins",
+      "version": "adapted@2f87c85",
+      "license": "third-party/pstack.LICENSE",
+      "when": "A change touches what a user sees and the project has no drive-<app> skill: generate one that launches the real app, drives each feature on every device profile, and leaves evidence; proven once before it is offered."
+    },
+    {
+      "name": "maintain-app-verification",
+      "role": "on-demand",
+      "origin": "cursor/plugins",
+      "version": "adapted@2f87c85",
+      "license": "third-party/pstack.LICENSE",
+      "when": "The app changed under its drive-<app> skill, or a journey failed for a reason its map does not mention: source readers per feature, one live pass on every profile, one commit of proven corrections."
+    },
+    {
       "name": "show-me",
       "role": "on-demand",
       "origin": "humanlayer/skills",

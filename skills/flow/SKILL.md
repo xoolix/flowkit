@@ -155,6 +155,17 @@ thing that means verified.
 - `tests: []` is legitimate for refactors and config work. Say plainly that nothing
   proved red-before-green.
 
+### Drive the app — when the change touches what a user sees
+
+Once `verify` passes on a change a user can see, look for the project's `drive-<app>` skill.
+When its feature map covers what you changed, drive that feature on every profile the skill lists
+— on `local`, and on staging when the user asks — and put the evidence in the delivery and the
+pull request, with each profile it could not reach and why. This is evidence, not the verdict:
+`flowkit verify` already gave that, and a journey that fails is a bug to fix and verify again.
+When the map does not cover the feature, say so and offer to add it. When the project has no
+`drive-<app>`, offer the `create-app-verification` skill once; when a journey fails for a reason
+the map does not mention, offer `maintain-app-verification`.
+
 ### Security review — when the diff crosses a trust boundary
 
 When the verified diff crosses a trust boundary — authentication or authorization, input
