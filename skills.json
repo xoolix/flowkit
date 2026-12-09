@@ -33,6 +33,12 @@
       "when": "After implementing and before verify: a fresh subagent strips the comments from the change, and each surprise in our own code becomes a refactor instead of prose."
     },
     {
+      "name": "guardrail",
+      "role": "core",
+      "origin": "flowkit",
+      "when": "A mistake the agent made — a review finding that reproduced, a bug's cause, the user's correction, a regression the change caused — becomes a lint rule, proven red on the mistake and green on the repository, in its own run and commit on the user's yes."
+    },
+    {
       "name": "diagnosing-bugs",
       "role": "core",
       "origin": "mattpocock/skills",
