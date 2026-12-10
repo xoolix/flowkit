@@ -1,6 +1,6 @@
 ---
 name: comment-writer
-description: Draft review comments, PR feedback and issue replies that read like a teammate. Trigger: writing a review comment, replying to feedback, or commenting on a PR or issue.
+description: Draft review comments, PR feedback and issue replies that read like a teammate. Use when writing a review comment, replying to feedback, or commenting on a PR or issue.
 ---
 
 # Comment writer

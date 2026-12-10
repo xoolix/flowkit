@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review someone else's pull request or branch for what breaks — Correctness, and Security when it crosses a trust boundary — and for Standards, Spec and Lean, each a separate axis; defects are tried as failing tests before they become draft comments. Use when the user asks to review a PR, a colleague's branch, or "what do you think of #123".
+description: Review someone else's pull request or branch for what breaks — Correctness, and Security when it crosses a trust boundary — and for Standards, Spec and Lean, each a separate axis; defects are tried as failing tests before they become draft comments. Use when the user asks to review a PR, a colleague's branch, or "what do you think of PR 123".
 argument-hint: "<PR number | branch | ref> [base]"
 disable-model-invocation: true
 ---

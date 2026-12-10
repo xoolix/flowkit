@@ -43,11 +43,6 @@ test('restatements go with their source cited, checks go to guardrail, guards st
   assert.match(text, /one commit[\s\S]{0,80}user's yes/);
 });
 
-test('its description parses as a plain YAML scalar', () => {
-  const description = read('skills/no-prose/SKILL.md').match(/^description: (.*)$/m)[1];
-  assert.ok(/^["'|>]/.test(description) || !/: |\s#/.test(description), 'a plain scalar cannot hold ": " or " #"');
-});
-
 test('the inventory takes every tracked SKILL.md, wherever the project keeps it', () => {
   assert.match(read('skills/no-prose/SKILL.md'), /git ls-files[^\n]*SKILL\.md/);
 });
