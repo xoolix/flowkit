@@ -279,8 +279,11 @@ Vendored skills are verbatim from [mattpocock/skills](https://github.com/mattpoc
 (MIT, see `third-party/`); the pin in `skills.json` names the release and, when the copies
 were taken past it, the upstream commit. The M contract template follows his agent brief.
 
-Memory (Engram or any other tool) is optional: the `flow` skill uses it when present,
-for decisions and gotchas only.
+Memory (Engram or any other tool) is optional: the `flow` skill uses it when present, for
+where the work stands and what was tried. A durable fact the session learned — a decision, a
+trap, a term — is promoted into the repository at delivery (a check, an ADR, the glossary,
+`AGENTS.md` or a path-scoped rule), since a memory tool lives on one machine and the
+repository is what every runtime, machine and teammate reads.
 
 ## What it deliberately does not do
 

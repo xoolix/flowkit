@@ -262,7 +262,7 @@ It adds the contract as recorded before the change, what was executed to verify 
 review, and trailers a reader can check (`Verified-Tree` equals the commit's tree when you
 commit the whole verified work). Follow the repository's rules on attribution; add none
 of your own. After delivery: `flowkit close`, then take each queued guardrail through the
-`guardrail` skill, one run each.
+`guardrail` skill, one run each, and then the queued promotions (see Memory).
 
 One commit is the default. When the project wants the failing test in its own commit ahead
 of the implementation (a TDD rule of its own, say), make both commits after `verify`:
@@ -287,20 +287,43 @@ work), and **Merge Danger** — whether this is a one-way or two-way door, and t
 radius. The commit holds the contract and the verification; the PR body holds what a
 reviewer needs before reading the diff. Pushing and opening the PR are the user's call.
 
-## Memory — save as you go, not at the end
+## Memory — two homes
 
-If a memory tool (such as Engram) is available, it is part of the steps above, not a
-closing ritual. A session can end at any moment; what was not saved by then is lost.
+The repository is the memory every runtime, machine and teammate reads: ADRs, the glossary,
+`AGENTS.md`, the checks, the commit history. A memory tool (such as Engram) is one machine's
+notebook — a worker on another machine, or the other runtime without the same setup, never
+sees it. Facts about the repository end in the repository; the tool keeps what is about this
+session and this person: where the work stands, what was tried and failed, the user's
+preferences.
 
-- **Intake:** search it for prior decisions on this area before asking the user anything.
-  Then save the product decisions the user just made and the size you chose, with the reason.
+If a memory tool is available, saving is part of the steps above, not a closing ritual. A
+session can end at any moment; what was not saved by then is lost.
+
+- **Intake:** read the repository first — its ADRs and glossary on the area, and `git log`
+  on the paths you will touch, where earlier commits keep their why — then search the
+  memory tool, before asking the user anything. Save the product decisions the user just
+  made and the size you chose, with the reason.
 - **Each verified task (M) or each `verify` that closes a change (S):** save the gotcha or
   decision it produced, if any — the surprising cause, the trade-off, the thing the next
   person would get wrong. Nothing to save is a fine answer; a summary of what you did is not
   what to save.
 - **Each cross-review round:** save a confirmed finding and its fix as a gotcha when it
   reveals something non-obvious about the codebase.
-- **Delivery:** a short session summary — goal, what shipped, what is not covered, next step.
+- **Delivery:** queue each durable fact the session learned under `## Promotions` in
+  `feature.md` (M) or in the delivery (S), with its home:
+  - a mistake a check can catch → the `guardrail` queue, never prose;
+  - a decision that is hard to reverse, surprising and a real trade-off → an ADR;
+  - a domain term → the glossary the repository keeps (`CONTEXT.md`, `GLOSSARY.md`);
+  - a trap in one area → the project's skill for that area, or a path-scoped rule
+    (`.claude/rules/`); a trap that crosses areas → `AGENTS.md`;
+  - the why of this change → nothing to promote: the commit body already holds it.
+
+  Then save a short session summary — goal, what shipped, what is not covered, next step.
+
+After `flowkit close` and the guardrails, take the promotions as one `docs(…)` commit on the
+user's yes, written with `writing-for-agents`, on the branch the others are cut from when it
+changes how agents work. Then replace each promoted memory with a pointer to its new home, so
+a later search lands there: one fact, one source of truth.
 
 Save durable facts only (decisions with their why, gotchas, conventions), never file lists,
 logs or restatements of the contract. The current request and current code always win over
