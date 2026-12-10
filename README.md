@@ -178,6 +178,57 @@ flowkit verify add-rate-limit: VERIFIED
   ✓ regress-1 41.2s
 ```
 
+### Who does what
+
+```text
+request
+ └─ 1. size: S / M / L ................................ agent
+      ├─ S: contract in chat, carries on
+      └─ M/L: feature.md + design ..................... YOUR YES
+ └─ 2. flowkit start (records the baseline) ........... agent
+ └─ 3. TDD: red test → minimal code ................... agent
+      └─ no-comments over the diff .................... agent
+ └─ 4. flowkit verify ................................. TOOL (decides)
+      ├─ trust boundary → security-audit .............. agent
+      ├─ criticalPaths → blast radius ................. agent
+      ├─ UI → drive-<app> on every profile ............ agent (evidence)
+      └─ M/L → flowkit review by the other model ...... TOOL (picks the reviewer)
+           └─ each finding → red test → fix ........... agent
+ └─ 5. delivery: summary + verify + what is not covered  agent
+      └─ commit / push / PR / merge ................... YOU ASK
+ └─ queued guardrails, one rule per run ............... agent proposes → YOUR YES
+```
+
+**On its own, with nobody asking:**
+
+- **New worktrees** get the kit from the `post-checkout` hook — except where the repository
+  moved its hooks or has a `post-checkout` of its own (see Worktrees above).
+- **`flowkit verify`** decides whether the work is verified: scope, red on the baseline, green
+  on the candidate, the project's regressions, and no command rewriting the project.
+- **`flowkit review`** picks the runtime that is not working, falls back to an adversarial
+  instance of the same one, counts the rounds and says when to stop.
+- **The commit hook** blocks `git commit` while the run is unverified, and also until it is
+  reviewed when the project requires it (`review: "required"`, `criticalPaths`). In Codex,
+  only once the user has trusted the hook with `/hooks`.
+- **`flowkit commit-message`** writes the contract, what was executed, the review and the
+  checkable trailers.
+
+**The agent, following the skills:** sizing, the contract, TDD, diagnosing a bug, escalating
+when `verify` fails twice, reproducing each finding with a failing test, driving the app, and
+saving memory.
+
+**Yours:**
+
+- **The yes** to the contract and design (M), and to the spec and its slices (L).
+- **Commit, push, PR and merge** — the agent never does them unasked.
+- **Each guardrail:** the agent finds the mistake, writes the rule and shows it red and green;
+  it lands only on your yes. So does adding ast-grep to a project, or an exception to a rule.
+- **Raising the effort** (`/effort high`, or `model_reasoning_effort` in Codex) when the agent
+  asks, after `verify` failed twice on the same cause — it cannot raise its own.
+- **The on-demand skills:** `pr-review` for colleagues' PRs, `no-prose` to audit the agent
+  prose, `slicing`, `research`, `grilling`, and the full `security-audit`.
+  `create-app-verification` and `maintain-app-verification` the agent offers when needed.
+
 **What stays after the work.** For small changes nothing is written to the repository: the
 record is the commit. `flowkit commit-message` generates the part that should not depend on
 memory — the contract as it was recorded *before* the change, what was executed, the
