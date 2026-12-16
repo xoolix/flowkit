@@ -164,7 +164,10 @@ it — the `flow` skill triggers on build/fix requests). The agent will:
    `guardrail`, which turns it into a lint rule in its own run once this one is verified.
 4. **Verify**: `flowkit verify` — exit 0 or it is not done. When the change touches what a user sees and
    the project has a `drive-<app>` skill, the agent then drives the app on every device profile and
-   attaches the evidence; `create-app-verification` generates that skill.
+   attaches the evidence; `create-app-verification` generates that skill. When it touches
+   `criticalPaths`, or is a small diff the agent does not trust, it names the one fact the change
+   is safe because of and proves it with a script that runs the real code (blast radius); the
+   fact, the script and its output go in the delivery.
 5. **Cross-review** (M/L or risky work): `flowkit review`, which picks the runtime you are not; reproduce
    each finding with a failing test, fix, verify, review again. Then deliver.
 6. **Pull request**, when asked: body from the `pr` skill — smallest visual, before/after
