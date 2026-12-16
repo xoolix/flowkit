@@ -40,12 +40,47 @@ since it was verified.
 
 ## Install into a project
 
-```sh
-git clone https://github.com/xoolix/flowkit ~/flowkit
-node ~/flowkit/bin/flowkit init                # from the project root
+### Quick start
+
+1. Clone the kit once per machine (Node ≥ 18 and Git are all it needs):
+
+   ```sh
+   git clone https://github.com/xoolix/flowkit ~/flowkit
+   ```
+
+   Or `npm link` inside the clone once, then `flowkit init` anywhere.
+2. In each project, from its root: `node ~/flowkit/bin/flowkit init`. It says what it decided
+   — a local install in a shared repository, in the tree in one of your own — and why.
+3. Open the `flowkit.json` it wrote and check `"regress"`: the commands that must stay green on
+   every change (typecheck, lint, tests). `init` guesses them from the project; you know them.
+4. Codex only: open Codex in the project and run `/hooks` once, so it trusts the commit gate.
+5. Paste the global pointer below into `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, once per
+   machine.
+6. Optional: a memory tool such as [Engram](https://github.com/Gentleman-Programming/engram).
+   The `flow` skill uses it when it is there; nothing breaks without it.
+
+Then ask for work as usual — see [Use](#use).
+
+### The global pointer
+
+A local install is in nobody else's checkout, so nothing in the repository names the kit.
+These lines, in `~/.claude/CLAUDE.md` for Claude Code and `~/.codex/AGENTS.md` for Codex, make
+the flow the way work is done wherever `.flowkit/` exists, and say nothing anywhere else:
+
+```markdown
+## Building and fixing code
+
+- **If `.flowkit/` exists in the repository you are working in**, every feature, fix or refactor
+  goes through the `flow` skill: size the work, start a run, implement test-first, and let
+  `node .flowkit/bin/flowkit verify` decide whether it is verified. Never call work verified
+  without its exit 0, and do not commit while the active run is unverified.
+- If `.flowkit/` is not there, this section does not apply.
 ```
 
-Or `npm link` inside the clone once, then `flowkit init` anywhere.
+Without it the skills still trigger from their descriptions, but the flow is a suggestion
+rather than the rule.
+
+### What `init` installs
 
 | Installed | Purpose |
 |---|---|
@@ -59,13 +94,10 @@ Or `npm link` inside the clone once, then `flowkit init` anywhere.
 | `.git/hooks/post-checkout` | installs the kit in a worktree the moment Git creates one; per clone, never shared |
 | `flowkit.json` | project defaults — put your regression commands here |
 
-**Keeping the pointer out of a team's repository.** A per-developer install is in nobody
-else's checkout, so naming it in a file the team pulls asks them to follow a kit they do not
-have. The alternative is the instructions each runtime reads in every repository —
-`~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex: a pointer there,
-conditional on `.flowkit/` existing, reaches every repository that has the kit and says
-nothing in the ones that do not. `flowkit skills` looks in both before reporting an install
-that nothing names, and says which of them names it.
+**Keeping the pointer out of a team's repository.** Naming a per-developer install in a file
+the team pulls asks them to follow a kit they do not have; that is why the pointer lives in
+[the global files](#the-global-pointer). `flowkit skills` looks in both before reporting an
+install that nothing names, and says which of them names it.
 
 `AGENTS.md` is the single source of instructions: Codex reads it, and so does Claude Code
 (v2.1.277+) when the project has no `CLAUDE.md`. If a `CLAUDE.md` already exists, Claude
@@ -117,6 +149,18 @@ Then set the project defaults once:
 ```json
 { "regress": [["npm", "test"], ["npm", "run", "typecheck"]] }
 ```
+
+### Upgrade
+
+```sh
+git -C ~/flowkit pull
+node ~/flowkit/bin/flowkit init        # in each project's main checkout
+```
+
+`init` upgrades what it installed and keeps what you edited. A worktree needs nothing: it
+reaches the main checkout's install through its links. The engine (`verify`, `review`, the
+hooks) runs from the files, so the next call already uses the new one; skill text is read
+when a session loads it, so start a new session to work with the new skills.
 
 ### OpenCode: once per machine
 
