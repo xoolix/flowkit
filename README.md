@@ -40,7 +40,34 @@ since it was verified.
 
 ## Install into a project
 
+### Let the agent install it
+
+Open Claude Code or Codex at the root of the project and paste:
+
+```text
+Install flowkit (https://github.com/xoolix/flowkit) in this project.
+
+1. If ~/flowkit does not exist, run `git clone https://github.com/xoolix/flowkit ~/flowkit`;
+   if it does, run `git -C ~/flowkit pull`.
+2. From this project's root, run `node ~/flowkit/bin/flowkit init` and tell me what it
+   decided (local or in the tree) and why.
+3. Read the "regress" commands in the flowkit.json it wrote and compare them with what the
+   project really runs: package.json scripts, Makefile, CI workflows. Run each one and show
+   me the result. Every one must be a check (no --fix, no --write) and pass now. Propose
+   corrections and apply them when I say yes.
+4. If ~/.claude/CLAUDE.md or ~/.codex/AGENTS.md does not mention flowkit, add the block
+   under "The global pointer" in ~/flowkit/README.md to each. Show me the change before you
+   write it.
+5. Commit nothing. End with what is left for me: /hooks once in Codex, and a new session so
+   the skills load.
+```
+
+For the next project, the same prompt does only what is missing.
+
 ### Quick start
+
+By hand, the same steps:
+
 
 1. Clone the kit once per machine (Node ≥ 18 and Git are all it needs):
 

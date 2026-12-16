@@ -37,3 +37,16 @@ test('upgrading is one pull and one init per checkout; worktrees follow through 
   assert.match(upgrade, /worktree/i);
   assert.match(upgrade, /new session/i);
 });
+
+test('a prompt to paste lets the agent do the install, asking before it touches what is the user\'s', () => {
+  const prompt = section('### Let the agent install it');
+  const block = prompt.match(/```text\n([\s\S]*?)```/);
+  assert.ok(block, 'a text block to paste');
+  const text = block[1];
+  for (const step of ['git clone https://github.com/xoolix/flowkit', 'git -C ~/flowkit pull', 'flowkit init', '"regress"', '~/.claude/CLAUDE.md', '~/.codex/AGENTS.md', '/hooks'])
+    assert.ok(text.includes(step), step);
+  assert.match(text, /run each/i, 'regress commands are run, not guessed');
+  assert.match(text, /before\s+(you\s+)?(writ|chang)/i, 'shows the global files diff first');
+  assert.match(text, /commit nothing|do not commit/i);
+  assert.ok(readme.indexOf('### Let the agent install it') < readme.indexOf('### Quick start'), 'the prompt comes first');
+});
