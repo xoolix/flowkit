@@ -107,7 +107,7 @@ test('in a repository that enabled flowkit, the plugin adds every skill the kit 
   p.git('config', 'flowkit.enabled', 'true');
   const added = await skillsIn(p.root);
   const shipped = JSON.parse(fs.readFileSync(path.join(kit, 'skills.json'), 'utf8')).skills.map(s => s.name);
-  assert.deepEqual(added.map(s => s.id).toSorted(), shipped.toSorted());
+  assert.deepEqual(added.map(s => s.id).sort(), [...shipped].sort());
 
   const flow = added.find(s => s.id === 'flow');
   // The path is the kit's own file, so the links inside a skill resolve beside it.

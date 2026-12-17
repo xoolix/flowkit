@@ -38,14 +38,17 @@ test('opencode install sets OpenCode up once per machine: the plugin loader and 
   const result = m.install();
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.report.dir, m.config);
-  assert.deepEqual(result.report.changed.toSorted(), [
+  assert.deepEqual([...result.report.changed].sort(), [
     'agents/flow-explorer.md',
     'agents/flow-reviewer.md',
     'plugins/flowkit.js',
   ]);
 
   // The loader points at the kit's checkout, so a `git pull` of the kit updates the plugin.
-  const loaded = (await import(pathToFileURL(path.join(m.config, 'plugins/flowkit.js')).href)).default;
+  // OpenCode loads the .js loader as a module; Node before 22 reads a .js with no package.json as CommonJS.
+  const asModule = path.join(m.home, 'loader.mjs');
+  fs.copyFileSync(path.join(m.config, 'plugins/flowkit.js'), asModule);
+  const loaded = (await import(pathToFileURL(asModule).href)).default;
   const plugin = (await import(pathToFileURL(path.join(kit, 'opencode/plugin.mjs')).href)).default;
   assert.equal(loaded, plugin);
 
