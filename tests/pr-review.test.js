@@ -15,7 +15,8 @@ test('pr-review ships as an on-demand skill of this kit', () => {
 
 test('it reviews along three separate axes and never reranks across them', () => {
   const text = read('skills/pr-review/SKILL.md');
-  for (const axis of ['Standards', 'Spec', 'Lean']) assert.match(text, new RegExp(`## ${axis}|\\*\\*${axis}\\*\\*`));
+  for (const axis of ['Standards', 'Spec', 'Lean'])
+    assert.match(text, new RegExp(`## ${axis}|\\*\\*${axis}\\*\\*`));
   assert.match(text, /parallel/i);
   assert.match(text, /lean-code/);
   assert.match(text, /code-review/);
@@ -108,8 +109,14 @@ test('the report keeps five headings, Correctness first, and says what was repro
   const order = ['Correctness', 'Security', 'Standards', 'Spec', 'Lean'].map(axis =>
     report.indexOf(`\`## ${axis}\``),
   );
-  assert.ok(order.every(i => i >= 0), `headings found at ${order}`);
-  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(
+    order.every(i => i >= 0),
+    `headings found at ${order}`,
+  );
+  assert.deepEqual(
+    [...order].sort((a, b) => a - b),
+    order,
+  );
   assert.match(report, /reproduced/i);
 });
 

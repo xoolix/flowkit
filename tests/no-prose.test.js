@@ -24,10 +24,12 @@ test('no-prose ships on demand, adapted from pstack', () => {
 
 test('no-prose audits only tracked agent-facing prose, claim by claim, into three classes', () => {
   const text = read('skills/no-prose/SKILL.md');
-  for (const file of ['AGENTS.md', 'CLAUDE.md', '.claude/rules', '.agents/skills']) assert.ok(text.includes(file), file);
+  for (const file of ['AGENTS.md', 'CLAUDE.md', '.claude/rules', '.agents/skills'])
+    assert.ok(text.includes(file), file);
   assert.match(text, /git ls-files/, "the kit's own installed skills are not the project's prose");
   assert.match(text, phrase('claim by claim'));
-  for (const kind of ['Restates', 'Enforceable', 'Judgement']) assert.match(text, new RegExp(`\\*\\*${kind}`), kind);
+  for (const kind of ['Restates', 'Enforceable', 'Judgement'])
+    assert.match(text, new RegExp(`\\*\\*${kind}`), kind);
   assert.match(text, /bytes before and after/i);
 });
 

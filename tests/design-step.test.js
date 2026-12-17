@@ -30,7 +30,10 @@ test('a task is a tracer bullet with its own proof; regressions are not a task',
 
 test('seams and anticipated decisions come before the tasks in the M template', () => {
   const sizing = skill('sizing.md');
-  const template = sizing.slice(sizing.indexOf('```markdown'), sizing.indexOf('```', sizing.indexOf('```markdown') + 3));
+  const template = sizing.slice(
+    sizing.indexOf('```markdown'),
+    sizing.indexOf('```', sizing.indexOf('```markdown') + 3),
+  );
   const seams = template.indexOf('## Seams');
   const design = template.indexOf('## Design');
   const tasks = template.indexOf('## Tasks');

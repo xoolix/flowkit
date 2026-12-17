@@ -24,7 +24,8 @@ test('the repository is the memory every machine reads; the memory tool keeps on
 test('durable facts are queued for promotion with their home, and taken after close like guardrails', () => {
   const memory = memorySection();
   assert.match(memory, /`## Promotions`/);
-  for (const home of ['`guardrail`', 'ADR', 'glossary', '`AGENTS.md`', '.claude/rules']) assert.ok(memory.includes(home), home);
+  for (const home of ['`guardrail`', 'ADR', 'glossary', '`AGENTS.md`', '.claude/rules'])
+    assert.ok(memory.includes(home), home);
   assert.match(memory, /commit body/);
   assert.match(memory, /docs\(/);
   assert.match(memory, /user's yes/);
