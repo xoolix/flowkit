@@ -18,7 +18,8 @@ test('guardrail ships as a core skill that classifies a mistake, climbs a ladder
   const text = read('skills/guardrail/SKILL.md');
   assert.match(text, /^name: guardrail$/m);
   assert.doesNotMatch(text, /disable-model-invocation/, 'the flow invokes it, so the model must be able to');
-  for (const kind of ['mechanical', 'type', 'logic', 'judgement']) assert.match(text, new RegExp(`\\*\\*${kind}`, 'i'));
+  for (const kind of ['mechanical', 'type', 'logic', 'judgement'])
+    assert.match(text, new RegExp(`\\*\\*${kind}`, 'i'));
   for (const rung of ['no-restricted-syntax', 'no-restricted-imports', 'banned-api', 'ast-grep'])
     assert.match(text, new RegExp(rung));
   assert.match(text, /\bred\b[\s\S]*baseline/i, 'the rule test fails on the baseline');
@@ -47,18 +48,28 @@ test("guardrail carries pstack's correct: architecture first, messages that name
   assert.match(text, /ast-grep-ignore/, 'ast-grep suppresses the hit on its line');
   assert.doesNotMatch(text, /`ignores`/, 'ignores skips whole files, future hits included: no ratchet');
   const proof = text.slice(text.indexOf('## 5.'), text.indexOf('## 6.'));
-  assert.match(proof, /\*\*Architecture\.\*\*[\s\S]{0,400}fails\s+on\s+the\s+baseline/, 'a removal is proven red too');
+  assert.match(
+    proof,
+    /\*\*Architecture\.\*\*[\s\S]{0,400}fails\s+on\s+the\s+baseline/,
+    'a removal is proven red too',
+  );
   assert.match(text.slice(text.indexOf('## 6.')), /refactor/, 'and committed as a refactor, not chore(lint)');
   assert.match(text, /exception[\s\S]{0,200}reason[\s\S]{0,100}expiry[\s\S]{0,100}user's yes/i);
 });
 
 test('the flow attacks the premise before escalating, fixes only legitimate states with guards, and tests behaviour', () => {
   const flow = read('skills/flow/SKILL.md');
-  const escalation = flow.slice(flow.indexOf('escalate in this order'), flow.indexOf('A regression `verify` reports'));
+  const escalation = flow.slice(
+    flow.indexOf('escalate in this order'),
+    flow.indexOf('A regression `verify` reports'),
+  );
   assert.match(escalation, /^\s*1\. [\s\S]*premise/m, 'the premise comes first');
   const phrase = words => new RegExp(words.split(' ').join('\\s+'));
   assert.match(flow, phrase('is a fix only when the state it handles is legitimate'));
-  assert.match(flow, phrase('fails when the behaviour breaks and keeps passing when only the internals change'));
+  assert.match(
+    flow,
+    phrase('fails when the behaviour breaks and keeps passing when only the internals change'),
+  );
 });
 
 test('init installs guardrail for Claude Code and Codex', () => {

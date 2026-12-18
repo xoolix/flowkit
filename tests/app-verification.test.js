@@ -22,22 +22,37 @@ test('create-app-verification ships on demand, adapted from pstack, and generate
 
   const text = read('skills/create-app-verification/SKILL.md');
   assert.match(text, /^name: create-app-verification$/m);
-  assert.doesNotMatch(text, /disable-model-invocation/, 'the flow offers it, so the model must be able to run it');
+  assert.doesNotMatch(
+    text,
+    /disable-model-invocation/,
+    'the flow offers it, so the model must be able to run it',
+  );
   assert.match(text, /pstack[\s\S]{0,300}MIT/);
   assert.match(text, /`\.agents\/skills\/drive-<app>\/`/);
-  assert.doesNotMatch(text, /\.cursor\/|control-ui|control-cli|`\/loop`|subagent_type/, 'no Cursor-only reach');
+  assert.doesNotMatch(
+    text,
+    /\.cursor\/|control-ui|control-cli|`\/loop`|subagent_type/,
+    'no Cursor-only reach',
+  );
   for (const section of ['Launch', 'Targets', 'Doctor', 'Drive', 'Profiles', 'Evidence', 'Cleanup'])
     assert.match(text, new RegExp(`\\*\\*${section}\\.?\\*\\*`), section);
   for (const profile of ['`desktop` 1440×900', '`tablet` 1024×768', '`mobile` 390×844', '`mobile-slow-3g`'])
     assert.ok(text.includes(profile), profile);
-  assert.match(text, phrase('reported as unreached'), 'a profile the harness cannot apply is never skipped in silence');
+  assert.match(
+    text,
+    phrase('reported as unreached'),
+    'a profile the harness cannot apply is never skipped in silence',
+  );
   assert.match(text, /read-only unless/, 'staging journeys do not mutate by default');
   assert.match(text, /work\/<run>\/evidence\/<feature>\/<profile>/);
   assert.match(text, /Claude in Chrome/);
   assert.match(text, /user's yes/);
   assert.match(text, /\]\(references\/feature-map-example\/README\.md\)/, 'points at the example it ships');
   for (const file of ['README.md', 'create-note.md', 'search.md'])
-    assert.ok(fs.existsSync(path.join(kit, 'skills/create-app-verification/references/feature-map-example', file)), file);
+    assert.ok(
+      fs.existsSync(path.join(kit, 'skills/create-app-verification/references/feature-map-example', file)),
+      file,
+    );
 });
 
 test('maintain-app-verification ships on demand and keeps the map honest without touching product code', () => {
@@ -62,7 +77,9 @@ test('init installs both skills and the feature-map example for Claude Code and 
     for (const dir of ['.claude/skills', '.agents/skills']) {
       assert.ok(fs.existsSync(path.join(root, dir, 'maintain-app-verification/SKILL.md')), dir);
       assert.ok(
-        fs.existsSync(path.join(root, dir, 'create-app-verification/references/feature-map-example/search.md')),
+        fs.existsSync(
+          path.join(root, dir, 'create-app-verification/references/feature-map-example/search.md'),
+        ),
         dir,
       );
     }

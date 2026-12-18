@@ -27,7 +27,11 @@ test('init installs a read-only explorer on a cheap model, and leaves the review
   assert.match(explorer, /^name: flow-explorer$/m);
   assert.match(explorer, /^model: haiku$/m);
   const tools = explorer.match(/^tools: (.*)$/m)[1].split(/,\s*/);
-  assert.deepEqual(tools.filter(tool => !['Read', 'Grep', 'Glob'].includes(tool)), [], 'read-only tools');
+  assert.deepEqual(
+    tools.filter(tool => !['Read', 'Grep', 'Glob'].includes(tool)),
+    [],
+    'read-only tools',
+  );
 
   const reviewer = frontmatter(fs.readFileSync(path.join(root, '.claude/agents/flow-reviewer.md'), 'utf8'));
   assert.doesNotMatch(reviewer, /^model:/m);
@@ -52,7 +56,11 @@ test('a fix that fails verify twice escalates: the check, then effort, then the 
     steps.every(i => i >= 0),
     `all three steps present: ${steps}`,
   );
-  assert.deepEqual([...steps].sort((a, b) => a - b), steps, 'in that order');
+  assert.deepEqual(
+    [...steps].sort((a, b) => a - b),
+    steps,
+    'in that order',
+  );
   assert.match(verify, /model_reasoning_effort/, 'the Codex equivalent is named');
   assert.match(verify, /third attempt/i);
 });

@@ -47,7 +47,10 @@ test('the vendored skill says where it comes from and under which licence', () =
 test('the flow loads security-audit in guidance mode when a verified diff crosses a trust boundary', () => {
   const flow = fs.readFileSync(path.join(kit, 'skills/flow/SKILL.md'), 'utf8');
   const verify = flow.slice(flow.indexOf('## 4. Verify'), flow.indexOf('## 5.'));
-  const pointer = verify.slice(verify.indexOf('security-audit') - 400, verify.indexOf('security-audit') + 900);
+  const pointer = verify.slice(
+    verify.indexOf('security-audit') - 400,
+    verify.indexOf('security-audit') + 900,
+  );
   assert.match(verify, /`security-audit`/);
   assert.match(pointer, /trust boundary/i);
   assert.match(pointer, /criticalPaths/);

@@ -35,7 +35,7 @@ test('the flow proves that fact with a script before cross-review when the chang
   const step = verify.slice(verify.indexOf('### Blast radius'));
   assert.ok(verify.includes('### Blast radius'), 'a blast-radius step before cross-review');
   assert.match(step, /`criticalPaths`/);
-  assert.match(step, phrase("small diff you do not trust"));
+  assert.match(step, phrase('small diff you do not trust'));
   assert.match(step, phrase('one fact the change is safe because of'));
   assert.match(step, phrase('where grep stops'));
   assert.match(step, /script[\s\S]{0,120}real code/);
@@ -45,15 +45,26 @@ test('the flow proves that fact with a script before cross-review when the chang
 
 test('the safety-fact script runs only in the reproduce step, behind the same gate as any code from a fork', () => {
   const brief = correctnessBrief();
-  assert.match(brief, /write\s+the\s+script[\s\S]{0,80}do\s+not\s+run\s+it/i, 'the sub-agent reads and writes; it runs nothing');
+  assert.match(
+    brief,
+    /write\s+the\s+script[\s\S]{0,80}do\s+not\s+run\s+it/i,
+    'the sub-agent reads and writes; it runs nothing',
+  );
   const skill = read('skills/pr-review/SKILL.md');
   const reproduce = skill.slice(skill.search(/^## \d+\. Reproduce/m), skill.search(/^## \d+\. Report/m));
   assert.match(reproduce, /safety-fact script/);
-  assert.match(reproduce, /fork[\s\S]{0,400}safety-fact script|safety-fact script[\s\S]{0,400}fork/, 'under the fork rule');
+  assert.match(
+    reproduce,
+    /fork[\s\S]{0,400}safety-fact script|safety-fact script[\s\S]{0,400}fork/,
+    'under the fork rule',
+  );
 });
 
 test('the reproduce step takes the safety fact to the running app when a drive-<app> skill covers it', () => {
   const skill = read('skills/pr-review/SKILL.md');
   const reproduce = skill.slice(skill.search(/^## \d+\. Reproduce/m), skill.search(/^## \d+\. Report/m));
-  assert.match(reproduce, /`drive-<app>`[\s\S]{0,200}reproduced in the running app|reproduced in the running app[\s\S]{0,200}`drive-<app>`/);
+  assert.match(
+    reproduce,
+    /`drive-<app>`[\s\S]{0,200}reproduced in the running app|reproduced in the running app[\s\S]{0,200}`drive-<app>`/,
+  );
 });

@@ -31,7 +31,11 @@ test('no-comments ships as a core skill adapted from pstack, with its MIT licenc
     'that proof is owed only by the external-behaviour keep; public API docs and licence headers keep without it',
   );
   assert.match(text, /external-behaviour keep survives only with proof/);
-  assert.doesNotMatch(text, /Leave keeps about things we cannot change/, 'constraint handling spares every keep');
+  assert.doesNotMatch(
+    text,
+    /Leave keeps about things we cannot change/,
+    'constraint handling spares every keep',
+  );
   assert.match(text, /Leave every keep on the brief's list/);
   assert.match(text, /project's own comment rules/, 'the subagent gets the rules the parent loaded');
   assert.match(read('skills/no-comments/comment-sicko.md'), /`prettier-ignore`, in any comment syntax/);

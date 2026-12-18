@@ -14,7 +14,8 @@ whatever an older install left behind.
 ## Stack
 
 - Node ≥ 18, CommonJS (`require`), and **no dependencies** — none at run time, none for the tests.
-  Nothing is installed to work here; keep it that way.
+  Nothing is installed to work here; keep it that way. Prettier runs through `npx` at the version
+  pinned in the scripts.
 - `bin/flowkit` is argv and terminal output only. The logic lives in `lib/`, one file per command
   group: `verify.js`, `install.js`, `review.js`, `commit-message.js`, `hook.js`.
 - Two outputs per command: the summary on **stderr** for the person, the JSON on **stdout** for the
@@ -41,8 +42,8 @@ whatever an older install left behind.
 
 ## Format
 
-- `npm run format` (prettier: 110 columns, single quotes, no bracket spacing, no parens on
-  single-argument arrows). Reformat only the lines you touched — a repo-wide pass buries the diff.
+- `npm run format` before committing. `npm run format:check` is in the regressions, so `verify`
+  fails on any drift; the style itself is `.prettierrc.json`.
 - Comments follow the `no-comments` skill: only its keep-list survives — licence headers, behaviour
   forced by something we cannot change, public API docs, issue links. A surprise in our own code is
   a rename, an extraction or a type, not prose. Older files still carry why-comments; they go as

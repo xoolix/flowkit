@@ -55,8 +55,14 @@ else console.log(JSON.stringify({type:'result',is_error:false,structured_output:
   }
   // The driver markers of the session running these tests must not leak in: each case sets
   // the one it is about.
-  const {NODE_TEST_CONTEXT, CLAUDECODE, CODEX_SESSION_ID, CODEX_THREAD_ID, OPENCODE_SESSION_ID, ...inherited} =
-    process.env;
+  const {
+    NODE_TEST_CONTEXT,
+    CLAUDECODE,
+    CODEX_SESSION_ID,
+    CODEX_THREAD_ID,
+    OPENCODE_SESSION_ID,
+    ...inherited
+  } = process.env;
   const base_env = {...inherited, PATH: tools + path.delimiter + process.env.PATH, FAKE_LOG: log};
   const flowkit = (env, ...args) => {
     const result = spawnSync(process.execPath, [cli, ...args], {

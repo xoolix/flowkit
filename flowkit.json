@@ -1,5 +1,5 @@
 {
-  "regress": [["npm", "test"]],
+  "regress": [["npm", "test"], ["npm", "run", "format:check"]],
   "reviewer": "codex",
   "reviewerFallback": "claude",
   "reviewRounds": 3,

@@ -97,7 +97,11 @@ test('show-me ships as an on-demand skill and the flow skill points at it for co
   assert.match(fs.readFileSync(path.join(kit, skill.license), 'utf8'), /MIT License[\s\S]*HumanLayer/);
   assert.match(fs.readFileSync(path.join(kit, 'skills/show-me/SKILL.md'), 'utf8'), /^name: show-me$/m);
   const flow = fs.readFileSync(path.join(kit, 'skills/flow/SKILL.md'), 'utf8');
-  assert.equal((flow.match(/`show-me`/g) || []).length, 3, 'named for the M contract, the design step, and delivery');
+  assert.equal(
+    (flow.match(/`show-me`/g) || []).length,
+    3,
+    'named for the M contract, the design step, and delivery',
+  );
 });
 
 test('retro and pr ship from Pocock 1.3.1, every Pocock skill is pinned to that version, and flow uses pr for the PR body', () => {
@@ -136,13 +140,23 @@ test('a project-owned copy of a kit skill is compared with the kit version, neve
   // Through the installed copy, which has no skills/ beside lib/: the comparison must
   // still know what the kit's files look like.
   const installed = path.join(root, '.flowkit/bin/flowkit');
-  const result = spawnSync(process.execPath, [installed, 'skills', '--json'], {cwd: root, encoding: 'utf8', env});
-  const status = Object.fromEntries(JSON.parse(result.stdout.trim().split('\n').at(-1)).skills.map(s => [s.name, s]));
+  const result = spawnSync(process.execPath, [installed, 'skills', '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+    env,
+  });
+  const status = Object.fromEntries(
+    JSON.parse(result.stdout.trim().split('\n').at(-1)).skills.map(s => [s.name, s]),
+  );
   assert.equal(status.grilling.codex, 'project');
   assert.equal(status.grilling.differsFromKit, false);
   assert.equal(status.tdd.codex, 'project');
   assert.deepEqual(status.tdd.differsFromKit, ['SKILL.md']);
   assert.match(result.stderr, /tdd[^\n]*\n[^\n]*differs from the kit[^\n]*SKILL\.md/i);
   assert.doesNotMatch(result.stderr, /grilling.*differs/i);
-  assert.match(fs.readFileSync(path.join(root, '.agents/skills/tdd/SKILL.md'), 'utf8'), /local note/, 'never touched');
+  assert.match(
+    fs.readFileSync(path.join(root, '.agents/skills/tdd/SKILL.md'), 'utf8'),
+    /local note/,
+    'never touched',
+  );
 });

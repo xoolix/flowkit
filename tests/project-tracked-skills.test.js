@@ -42,7 +42,9 @@ test('a skill the team committed over a local kit copy is left to the project, w
   r.commitFile('.claude/skills/pr/SKILL.md', '---\nname: pr\ndescription: Our own pr.\n---\nTeam version.\n');
   const kitOnly = fs
     .readdirSync(path.join(r.root, '.claude/skills/pr'), {recursive: true})
-    .filter(name => name !== 'SKILL.md' && fs.statSync(path.join(r.root, '.claude/skills/pr', name)).isFile());
+    .filter(
+      name => name !== 'SKILL.md' && fs.statSync(path.join(r.root, '.claude/skills/pr', name)).isFile(),
+    );
   assert.ok(kitOnly.length > 0, 'the kit pr ships files beside SKILL.md');
 
   const report = r.init(r.root);
@@ -51,8 +53,14 @@ test('a skill the team committed over a local kit copy is left to the project, w
   assert.doesNotMatch(report.warnings.join('\n'), /delete one/);
   assert.match(fs.readFileSync(path.join(r.root, '.claude/skills/pr/SKILL.md'), 'utf8'), /Team version/);
   for (const name of kitOnly)
-    assert.ok(fs.existsSync(path.join(r.root, '.claude/skills/pr', name)), `${name}: nothing in it is deleted either`);
-  assert.ok(fs.existsSync(path.join(r.root, '.agents/skills/pr/SKILL.md')), 'the untracked copy is still the kit');
+    assert.ok(
+      fs.existsSync(path.join(r.root, '.claude/skills/pr', name)),
+      `${name}: nothing in it is deleted either`,
+    );
+  assert.ok(
+    fs.existsSync(path.join(r.root, '.agents/skills/pr/SKILL.md')),
+    'the untracked copy is still the kit',
+  );
 });
 
 test('in a worktree, the skills the branch tracks are skipped without advice to delete them', () => {
@@ -70,12 +78,18 @@ test('in a worktree, the skills the branch tracks are skipped without advice to 
   assert.ok(report.skipped.includes('.agents/skills/tdd'), JSON.stringify(report.skipped));
   assert.ok(report.skipped.includes('.agents/skills/house'), JSON.stringify(report.skipped));
   assert.doesNotMatch(report.warnings.join('\n'), /delete one/);
-  assert.ok(fs.lstatSync(path.join(worktree, '.claude/skills/flow')).isSymbolicLink(), 'the kit is still linked');
+  assert.ok(
+    fs.lstatSync(path.join(worktree, '.claude/skills/flow')).isSymbolicLink(),
+    'the kit is still linked',
+  );
 
   fs.rmSync(path.join(worktree, '.agents/skills/tdd'), {recursive: true});
   const removed = r.init(worktree);
   assert.ok(removed.skipped.includes('.agents/skills/tdd'), JSON.stringify(removed.skipped));
-  assert.ok(!fs.existsSync(path.join(worktree, '.agents/skills/tdd')), 'a tracked deletion is the branch author\'s');
+  assert.ok(
+    !fs.existsSync(path.join(worktree, '.agents/skills/tdd')),
+    "a tracked deletion is the branch author's",
+  );
 
   const again = spawnSync(process.execPath, [cli, 'init'], {cwd: r.root, encoding: 'utf8', env});
   assert.equal(again.status, 0, again.stderr);
@@ -104,7 +118,7 @@ test('a skill the branch tracks as a symlink is skipped in a worktree, and a tra
   assert.doesNotMatch(report.warnings.join('\n'), /delete one/);
 });
 
-test('a SKILL.md the team committed as a symlink to its own file makes the skill the project\'s', () => {
+test("a SKILL.md the team committed as a symlink to its own file makes the skill the project's", () => {
   const r = repo();
   r.init(r.root, '--local');
   r.commitFile('docs/pr.md', '---\nname: pr\ndescription: Our own pr.\n---\nTeam version.\n');
@@ -126,12 +140,15 @@ test('a tracked symlink that loops inside a kit skill does not stop init', () =>
   r.init(r.root);
 });
 
-test('a worktree\'s own bridge into its .agents/skills is left alone, and a link elsewhere is still reported', () => {
+test("a worktree's own bridge into its .agents/skills is left alone, and a link elsewhere is still reported", () => {
   const r = repo();
   r.commitFile('.agents/skills/team/SKILL.md', '---\nname: team\ndescription: Team rule.\n---\nOurs.\n');
   r.commitFile('.agents/skills/other/SKILL.md', '---\nname: other\ndescription: Other rule.\n---\nOurs.\n');
   r.init(r.root, '--local');
-  assert.ok(fs.existsSync(path.join(r.root, '.claude/skills/team')), 'the main checkout bridged it for Claude Code');
+  assert.ok(
+    fs.existsSync(path.join(r.root, '.claude/skills/team')),
+    'the main checkout bridged it for Claude Code',
+  );
   const worktree = path.join(r.base, 'wt');
   const noHooks = path.join(r.base, 'no-hooks');
   fs.mkdirSync(noHooks);
