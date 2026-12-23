@@ -231,7 +231,8 @@ The record says when to stop, and you follow it, not your own reading of the fin
   low finding does not by itself call for another review.
 - `repeated`: a finding came back unchanged after your fix. Do not loop on it: reproduce
   it with a failing test, or take the disagreement to the user.
-- past the project's `reviewRounds` cap: stop and escalate to the user with what remains.
+- the round that reaches the `reviewRounds` cap (3 unless the project sets it) without
+  converging: stop and escalate to the user with what remains.
 
 Rounds cost minutes each; the loop exists to catch defects, not to reach an empty list.
 

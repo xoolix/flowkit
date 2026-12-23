@@ -30,7 +30,7 @@ piece of work and overrides defaults key by key.
 | `review` | `"required"` makes the commit gate wait for a cross-review of the exact candidate being shipped. Project policy: a run can add it, never remove it. |
 | `criticalPaths` | Paths, `dir/` prefixes or globs. A change touching one requires a cross-review, same as above. Project and run lists are merged. |
 | `projectSkills` | The project's own skills routed to paths: `[{"use": "react-rules", "when": ["ui/", "*.tsx"]}]`. Printed when a run starts; `verify` names the ones that cover the changed files. Informational — it cannot know whether a skill was read — but it puts the right name in front of the agent at the right moment. Usually a project default. |
-| `reviewRounds` | Cap on review rounds per run. Past it, `review` still records the round but tells the author to stop and escalate. Project policy; no default. |
+| `reviewRounds` | Cap on review rounds per run; 3 when unset. The round that reaches it without converging tells the author to stop and escalate instead of reviewing again. |
 | `reviewTimeoutMs` | Default 10 minutes. The transcript is kept even when the reviewer is killed. |
 | `reviewModel` | The model each reviewer runs on, keyed by runtime: `{"claude": "opus", "codex": "gpt-5.5"}` — a name for one CLI means nothing to the other. Unset leaves it to the CLI's default, and the record says so. |
 | `reviewEffort` | The effort each reviewer runs at, keyed the same way: `{"claude": "high", "codex": "medium"}`. An adversarial review (including a fallback or same-family one) or a change touching `criticalPaths` runs at `high` at least: unset or lower is raised, `xhigh`/`max` stay. |

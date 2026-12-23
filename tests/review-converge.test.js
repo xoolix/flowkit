@@ -106,17 +106,38 @@ test('the same finding coming back unchanged is called out as stuck, not fixed',
   assert.match(r2.stderr, /user/i);
 });
 
-test('a project can cap the rounds; past the cap the review is recorded but says to escalate', () => {
-  const rounds = [[finding('high', 1)], [finding('high', 2)], [finding('high', 3)]];
-  const p = project({rounds, policy: {reviewRounds: 2}});
-  for (const [i, code] of ['a + b', 'b + a', 'a + b + 0'].entries()) {
+const reviewRounds = (p, n) =>
+  ['a + b', 'b + a', 'a + b + 0', '0 + a + b'].slice(0, n).map(code => {
     p.edit(`exports.sum = (a, b) => ${code};\n`);
     assert.equal(p.flowkit('verify').status, 0);
     const r = p.flowkit('review');
     assert.equal(r.status, 0, r.stderr);
-    if (i === 2) {
-      assert.equal(r.json.round, 3);
-      assert.match(r.stderr, /cap|limit.*2|escalat/i);
-    }
-  }
+    return r;
+  });
+const escalates = /round \d+ reached this project's cap of \d+: stop re-reviewing and escalate/;
+
+test('the round that reaches the cap without converging says to stop and escalate, not to review again', () => {
+  const p = project({rounds: [[finding('high', 1)], [finding('high', 2)]], policy: {reviewRounds: 2}});
+  const [r1, r2] = reviewRounds(p, 2);
+  assert.doesNotMatch(r1.stderr, escalates);
+  assert.equal(r2.json.round, 2);
+  assert.equal(r2.json.roundCap, 2);
+  assert.match(r2.stderr, escalates);
+  assert.doesNotMatch(r2.stderr, /review again/);
+});
+
+test('with no reviewRounds the cap is 3', () => {
+  const p = project({rounds: [1, 2, 3].map(n => [finding('medium', n)])});
+  const [r1, r2, r3] = reviewRounds(p, 3);
+  assert.equal(r1.json.roundCap, 3);
+  assert.doesNotMatch(r2.stderr, escalates);
+  assert.match(r3.stderr, /cap of 3/);
+});
+
+test('a round that converges at the cap says it converged', () => {
+  const p = project({rounds: [[finding('high', 1)], []], policy: {reviewRounds: 2}});
+  const [, r2] = reviewRounds(p, 2);
+  assert.equal(r2.json.converged, true);
+  assert.doesNotMatch(r2.stderr, escalates);
+  assert.match(r2.stderr, /converged in round 2/);
 });
