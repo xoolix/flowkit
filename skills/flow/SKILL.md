@@ -168,6 +168,10 @@ the map does not mention, offer `maintain-app-verification`.
 
 ### Security review — when the diff crosses a trust boundary
 
+When the repository keeps a threat model (`THREAT_MODEL.md`, `docs/threat-model.md`, or wherever
+its `AGENTS.md` points), this step reads it first: its boundaries are the ones the diff is checked
+against, and a diff that touches something it lists triggers the review on its own.
+
 When the verified diff crosses a trust boundary — authentication or authorization, input
 parsed from outside, one tenant's or patient's data reachable by another, secrets, IAM or
 infrastructure-as-code, an LLM fed untrusted text or given tools — or touches `criticalPaths`,
@@ -176,6 +180,12 @@ for those boundaries. The review reads source only, as the skill requires. Each 
 needs-validation finding is a claim to reproduce with a failing test, exactly like a
 cross-review finding below; the reproduction is your own test through `flowkit verify`. The
 full audit, all six phases, is the user's call: offer it for a project, never start it in a run.
+
+The threat model stays as current as the code: a diff that adds an entry point, a data flow, a
+dependency or a trust boundary the model does not list queues the model's update under
+`## Promotions`. A repository with no threat model is told so once, when a diff first crosses a
+boundary, and offered a draft built with `security-audit`'s reconnaissance — on the user's yes, in
+a run of its own, never inside a run.
 
 ### Blast radius — when the change touches `criticalPaths`, or is a small diff you do not trust
 
@@ -315,6 +325,8 @@ session can end at any moment; what was not saved by then is lost.
   - a mistake a check can catch → the `guardrail` queue, never prose;
   - a decision that is hard to reverse, surprising and a real trade-off → an ADR;
   - a domain term → the glossary the repository keeps (`CONTEXT.md`, `GLOSSARY.md`);
+  - a new entry point, data flow, dependency or trust boundary → the threat model, in the same
+    pull request as the change (see Security review);
   - a trap in one area → the project's skill for that area, or a path-scoped rule
     (`.claude/rules/`); a trap that crosses areas → `AGENTS.md`;
   - the why of this change → nothing to promote: the commit body already holds it.
