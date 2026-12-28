@@ -97,10 +97,12 @@ quietly widen it.
 - Use the `tdd` skill: one behaviour → one failing test → minimal code, at a public seam.
   Expected values come from the contract, never from the code under test. A test earns its
   place when it fails when the behaviour breaks and keeps passing when only the internals change.
-- While implementing, run only the tests for what you changed. The full suite and the project
-  regressions run inside `verify`, once; a passing test is not re-run for reassurance. A bug that
-  is hard to reproduce, or a risky change such as a migration, earns as much checking as it
-  needs — that is what the blast-radius step is for.
+- While implementing, run only the tests for what you changed; a passing test is not re-run for
+  reassurance. When the project's `regress` (`flowkit start` prints it) includes the full suite,
+  the suite runs inside `verify`, once. When it does not — no `regress`, or only a linter — run
+  the full suite once before `verify`, and name the gap in the delivery: `verify` passes a change
+  that breaks a test it never runs. A bug that is hard to reproduce, or a risky change such as a
+  migration, earns as much checking as it needs — that is what the blast-radius step is for.
 - Do what was asked. Other work worth doing that you noticed goes on a list in the
   delivery, untouched.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
