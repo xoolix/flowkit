@@ -97,6 +97,14 @@ quietly widen it.
 - Use the `tdd` skill: one behaviour → one failing test → minimal code, at a public seam.
   Expected values come from the contract, never from the code under test. A test earns its
   place when it fails when the behaviour breaks and keeps passing when only the internals change.
+- While implementing, run only the tests for what you changed; a passing test is not re-run for
+  reassurance. When the project's `regress` (`flowkit start` prints it) includes the full suite,
+  the suite runs inside `verify`, once. When it does not — no `regress`, or only a linter — run
+  the full suite once before `verify`, and name the gap in the delivery: `verify` passes a change
+  that breaks a test it never runs. A bug that is hard to reproduce, or a risky change such as a
+  migration, earns as much checking as it needs — that is what the blast-radius step is for.
+- Do what was asked. Other work worth doing that you noticed goes on a list in the
+  delivery, untouched.
 - Use the `lean-code` skill before adding any abstraction, dependency or file.
 - Use `diagnosing-bugs` the moment a fix does not work first time; do not guess twice.
   Fix where the system first went wrong, not where it surfaced: a guard, a retry or a swallowed
@@ -244,7 +252,7 @@ review was not recorded.
 ## 5. Deliver
 
 Report in this order: what changed, the `flowkit verify` summary as printed, what is
-not covered, and any decision the user still owes. Where the change is easier to see
+not covered, other work you noticed and left alone, and any decision the user still owes. Where the change is easier to see
 than to read — a new flow, a moved boundary, a restructured directory — put one
 `show-me` view (pseudocode, tree, Mermaid or diff of shape) next to the words; pick the
 smallest that makes the point and do not add one when the words already do. Commit only when the user asks; a
