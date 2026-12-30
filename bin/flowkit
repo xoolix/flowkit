@@ -48,6 +48,13 @@ function summary(verdict) {
     );
   if (verdict.projectSkills?.length)
     lines.push(`  · project skills for the files you changed: ${verdict.projectSkills.join(', ')}`);
+  if (verdict.comments?.length) {
+    const n = verdict.comments.length;
+    lines.push(
+      `  · ${n} comment line${n === 1 ? '' : 's'} added — each stays only if \`no-comments\` keeps it (flow or architecture that is true today, or its keep-list):`,
+    );
+    for (const c of verdict.comments) lines.push(`      ${c.file}:${c.line} ${c.text}`);
+  }
   if (!verdict.tdd)
     lines.push('  · no new tests declared: nothing proves the change was red before it was green');
   return [`flowkit verify ${verdict.id}: ${verdict.ok ? 'VERIFIED' : 'NOT VERIFIED'}`, ...lines].join('\n');

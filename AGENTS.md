@@ -45,7 +45,8 @@ whatever an older install left behind.
 - `npm run format` before committing. `npm run format:check` is in the regressions, so `verify`
   fails on any drift; the style itself is `.prettierrc.json`.
 - Comments follow the `no-comments` skill: only its keep-list survives — licence headers, behaviour
-  forced by something we cannot change, public API docs, issue links. A surprise in our own code is
+  forced by something we cannot change, public API docs, issue links, and flow or architecture
+  comments that are still true. A surprise in our own code is
   a rename, an extraction or a type, not prose. Older files still carry why-comments; they go as
   each file is touched, never in a repo-wide pass.
 

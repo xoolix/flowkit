@@ -230,7 +230,8 @@ it — the `flow` skill triggers on build/fix requests). The agent will:
    trailing "regressions" task; more than four, or a dependent chain, is L.
 2. **Start** a run: `flowkit start <id> --config run.json` (tests, test command, scope).
 3. **Implement** with the `tdd`, `lean-code` and `diagnosing-bugs` skills, in the same session; then
-   `no-comments` strips the change's comments before it is verified. Each mistake found on the
+   `no-comments` strips the change's comments before it is verified, keeping only flow and
+   architecture that is still true, and `verify` lists any comment the change still adds. Each mistake found on the
    way — a bug's cause, a reproduced review finding, a correction, a regression — is queued for
    `guardrail`, which turns it into a lint rule in its own run once this one is verified.
 4. **Verify**: `flowkit verify` — exit 0 or it is not done. When the change touches what a user sees and

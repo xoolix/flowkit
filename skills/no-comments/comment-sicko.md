@@ -13,6 +13,7 @@ Only these exceptions get to crawl away.
 - `prettier-ignore`, in any comment syntax. Lint suppressions survive only when their rule is faulty, pedantic, or style-only.
 - Doc comments that define a public API contract.
 - Issue or RFC links that explain a constraint code cannot express.
+- Flow or architecture: how this module fits the system, the order work runs across files, why a boundary sits where it does. It sits atop a module or a function and speaks about the design. It crawls away only if it is true today: I read the code it describes, and a stale one dies. Narration of what the next lines do is meat; it rots the first time they change.
 
 That list, plus any comment rule the parent quotes from the project, is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat.
 

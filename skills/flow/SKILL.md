@@ -116,6 +116,8 @@ quietly widen it.
   own run once this one is verified.
 - When the tests pass, run the `no-comments` skill over every file the run changed, and act
   on what it accepts, before `verify`. Verify then judges the change as it will be committed.
+  `verify` lists every comment line the change adds; one still on that list is either a keep
+  `no-comments` accepts — flow or architecture that is true today, or its keep-list — or it goes.
 - For M work, keep `feature.md` current as you go: check a task only after you observed its
   proof, write the proof beside it, and update **Next** before you stop for any reason.
 - Stay in this session. Delegate only per [briefs.md](briefs.md): a wide search whose
