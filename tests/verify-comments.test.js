@@ -40,8 +40,12 @@ function project(files) {
   const config = path.join(base, 'run.json');
   fs.writeFileSync(config, JSON.stringify({tests: [], testCmd: [process.execPath, '-e', '']}));
   assert.equal(flowkit('start', 'c', '--config', config).status, 0);
-  const git = (...args) => spawnSync('git', args, {cwd: root, encoding: 'utf8'});
-  return {write, flowkit, git};
+  const git = (...args) => {
+    const result = spawnSync('git', args, {cwd: root, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    return result;
+  };
+  return {root, env, write, flowkit, git};
 }
 
 test('verify lists every comment line the change adds, by file and line, without changing the verdict', () => {
@@ -226,4 +230,64 @@ test('a comment that follows code on its line is listed, a marker inside a strin
     r.json.comments.find(c => c.file === 'retry.js').text,
     'const retries = 3; // retry transient failures',
   );
+});
+
+test('a comment scan that cannot run leaves the verdict intact and names the unscanned files', () => {
+  const p = project({});
+  p.write('a.js', '// note\n');
+  const hook = path.join(path.dirname(p.root), 'no-git-diff.cjs');
+  fs.writeFileSync(
+    hook,
+    `const cp = require('child_process'), spawn = cp.spawnSync;
+cp.spawnSync = (cmd, args, opts) =>
+  spawn(cmd === 'git' && args.includes('--literal-pathspecs') ? 'missing-git-binary' : cmd, args, opts);`,
+  );
+  const r = spawnSync(process.execPath, [cli, 'verify'], {
+    cwd: p.root,
+    encoding: 'utf8',
+    env: {...p.env, NODE_OPTIONS: `--require=${hook}`},
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const verdict = JSON.parse(r.stdout.trim().split('\n').at(-1));
+  assert.equal(verdict.ok, true);
+  assert.deepEqual(verdict.commentsUnscanned, ['a.js']);
+  assert.match(r.stderr, /comment scan incomplete[\s\S]*a\.js/);
+});
+
+test('the summary escapes control characters in a comment and its path, the JSON keeps them', () => {
+  const p = project({});
+  p.write('a\x1b[31m.js', '// note\x1b[0m\n');
+  const r = p.flowkit('verify');
+  assert.equal(r.json.ok, true);
+  assert.ok(!r.stderr.includes('\x1b'), 'no raw ESC on the terminal');
+  assert.match(r.stderr, /a\\x1b\[31m\.js:1 \/\/ note\\x1b\[0m/);
+  assert.equal(r.json.comments[0].text, '// note\x1b[0m');
+});
+
+test('a file replaced by a directory of the same name lists its new comments once', () => {
+  const p = project({'foo.js': 'x\n'});
+  fs.unlinkSync(path.join(p.root, 'foo.js'));
+  p.write('foo.js/index.js', '// note\n');
+  assert.deepEqual(
+    p.flowkit('verify').json.comments.map(c => `${c.file}:${c.line}`),
+    ['foo.js/index.js:1'],
+  );
+});
+
+test('only #! at column one of the first line is a shebang', () => {
+  const p = project({});
+  p.write('job.py', 'x = 1\n#! note\n');
+  p.write('tool.sh', '  #!/bin/sh\necho\n');
+  assert.deepEqual(
+    p
+      .flowkit('verify')
+      .json.comments.map(c => `${c.file}:${c.line}`)
+      .sort(),
+    ['job.py:2', 'tool.sh:1'],
+  );
+});
+
+test('the README points to the whole no-comments keep-list', () => {
+  const step = read('README.md').slice(read('README.md').indexOf('3. **Implement**'));
+  assert.match(step.slice(0, 600), /keep-list/);
 });

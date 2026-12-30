@@ -43,7 +43,8 @@ the tests.
 
 The verdict also carries `comments`: every comment line the change adds in a code file, as
 `{file, line, text}`, printed under the summary. It never changes the verdict; it shows what
-`no-comments` still has to keep or remove.
+`no-comments` still has to keep or remove. A file Git could not diff goes in
+`commentsUnscanned`, and the summary says the scan is incomplete.
 
 Commands must only observe the project: a command that rewrites tracked or untracked
 (non-ignored) files fails verification. Use formatters and linters in check mode, and keep

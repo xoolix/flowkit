@@ -29,6 +29,9 @@ Run config (JSON): {"tests": ["path/to/new.test"], "testCmd": ["npm","test","--"
                     "timeoutMs": 600000}
 Project defaults for any of these keys go in flowkit.json at the repository root.`;
 
+const printable = text =>
+  text.replace(/[\u0000-\u001f\u007f-\u009f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+
 function summary(verdict) {
   const lines = verdict.steps.map(step => {
     const mark = step.ok ? (step.suspect ? '?' : '✓') : '✗';
@@ -53,7 +56,13 @@ function summary(verdict) {
     lines.push(
       `  · ${n} comment line${n === 1 ? '' : 's'} added — each stays only if \`no-comments\` keeps it (flow or architecture that is true today, or its keep-list):`,
     );
-    for (const c of verdict.comments) lines.push(`      ${c.file}:${c.line} ${c.text}`);
+    for (const c of verdict.comments) lines.push(`      ${printable(c.file)}:${c.line} ${printable(c.text)}`);
+  }
+  if (verdict.commentsUnscanned?.length) {
+    lines.push(
+      `  ! comment scan incomplete: git could not diff ${verdict.commentsUnscanned.length} file(s):`,
+    );
+    for (const file of verdict.commentsUnscanned) lines.push(`      ${printable(file)}`);
   }
   if (!verdict.tdd)
     lines.push('  · no new tests declared: nothing proves the change was red before it was green');
