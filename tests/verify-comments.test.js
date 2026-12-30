@@ -232,27 +232,32 @@ test('a comment that follows code on its line is listed, a marker inside a strin
   );
 });
 
-test('a comment scan that cannot run leaves the verdict intact and names the unscanned files', () => {
-  const p = project({});
-  p.write('a.js', '// note\n');
-  const hook = path.join(path.dirname(p.root), 'no-git-diff.cjs');
-  fs.writeFileSync(
-    hook,
-    `const cp = require('child_process'), spawn = cp.spawnSync;
+for (const [call, failing] of [
+  ['the diff of a file', '--literal-pathspecs'],
+  ['the list of deleted files', '--diff-filter=D'],
+])
+  test(`a comment scan whose git call for ${call} fails leaves the verdict intact and names the unscanned files`, () => {
+    const p = project({});
+    p.write('a.js', '// note\n');
+    p.write('notes.md', 'text\n');
+    const hook = path.join(path.dirname(p.root), 'failing-git.cjs');
+    fs.writeFileSync(
+      hook,
+      `const cp = require('child_process'), spawn = cp.spawnSync;
 cp.spawnSync = (cmd, args, opts) =>
-  spawn(cmd === 'git' && args.includes('--literal-pathspecs') ? 'missing-git-binary' : cmd, args, opts);`,
-  );
-  const r = spawnSync(process.execPath, [cli, 'verify'], {
-    cwd: p.root,
-    encoding: 'utf8',
-    env: {...p.env, NODE_OPTIONS: `--require=${hook}`},
+  spawn(cmd === 'git' && args.includes(${JSON.stringify(failing)}) ? 'missing-git-binary' : cmd, args, opts);`,
+    );
+    const r = spawnSync(process.execPath, [cli, 'verify'], {
+      cwd: p.root,
+      encoding: 'utf8',
+      env: {...p.env, NODE_OPTIONS: `--require=${hook}`},
+    });
+    assert.equal(r.status, 0, r.stderr);
+    const verdict = JSON.parse(r.stdout.trim().split('\n').at(-1));
+    assert.equal(verdict.ok, true);
+    assert.deepEqual(verdict.commentsUnscanned, ['a.js']);
+    assert.match(r.stderr, /comment scan incomplete[\s\S]*a\.js/);
   });
-  assert.equal(r.status, 0, r.stderr);
-  const verdict = JSON.parse(r.stdout.trim().split('\n').at(-1));
-  assert.equal(verdict.ok, true);
-  assert.deepEqual(verdict.commentsUnscanned, ['a.js']);
-  assert.match(r.stderr, /comment scan incomplete[\s\S]*a\.js/);
-});
 
 test('the summary escapes control characters in a comment and its path, the JSON keeps them', () => {
   const p = project({});
